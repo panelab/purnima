@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimationCurve, View, type ViewRef } from 'nitro-ui-renderer'
 import { tithiName } from '../lib/astro'
 import { digits, tr, type Lang } from '../lib/i18n'
-import { nepalStamp, tithiSpans } from '../lib/tithiTimes'
+import { patroSpans } from '../lib/national'
+import { nepalStamp } from '../lib/tithiTimes'
 import { explain } from './ExplainSheet'
 import { Pressable } from './Pressable'
 import { T } from './T'
@@ -19,15 +20,16 @@ function timeLeft(ms: number, lang: Lang): string {
 }
 
 /**
- * Every tithi that touches this Nepal date on one rail, each with the moment it begins; it ends where
- * the next one begins. The rail fills as the current tithi passes. Times are JPL ephemeris crossings
+ * Every tithi from sunrise to sunrise on one rail, each with the moment it begins; it ends where
+ * the next one begins. The rail fills as the current tithi passes. Times follow the national
+ * Panchang where available, otherwise JPL crossings
  * to the minute. A tap explains the tithi. `bare` drops the card when the schedule sits inside another
- * card. Live timing is independent of the selected day's published calendar label.
+ * card.
  */
 export function TithiSchedule({ day, primary, lang, bare = false }: { day: number; primary: 'bs' | 'ad'; lang: Lang; bare?: boolean }) {
   const t = useTheme()
   const ne = lang === 'ne'
-  const spans = useMemo(() => tithiSpans(day), [day])
+  const spans = useMemo(() => patroSpans(day), [day])
   const [, refresh] = useState(0)
   const now = Date.now()
   const last = spans[spans.length - 1]!

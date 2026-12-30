@@ -4,7 +4,7 @@ import {
   type ViewRef,
 } from 'nitro-ui-renderer'
 import { useNavigation } from 'nitro-ui-navigation'
-import { localSunriseMs, localSunsetMs, KARANA_EN, KARANA_NE, limbs, NAKSHATRA_EN, NAKSHATRA_NE, YOGA_EN, YOGA_NE } from '../lib/astro'
+import { localSunriseMs, localSunsetMs } from '../lib/astro'
 import { dayToAd, dayToBs, dayToMs, todayDay } from '../lib/bs'
 import type { Festival } from '../lib/festivals'
 import { patroDate } from '../lib/tithiRepeat'
@@ -43,7 +43,7 @@ import { TodayView } from './TodayView'
 import { LunarView } from './LunarView'
 import { MinimalView } from './MinimalView'
 import { openDayActions } from '../ui/DayActions'
-import { TithiSchedule } from '../ui/TithiSchedule'
+import { PanchangSchedule } from '../ui/PanchangSchedule'
 import { openDateConverter } from '../ui/DateConverter'
 import { ViewButton } from '../ui/ViewSwitch'
 import { MonthDays, monthHighlights } from '../ui/MonthGlance'
@@ -581,7 +581,6 @@ function MonthScreen() {
           agendaDays={agendaDays}
           dataKey={`${remindersVersion}:${routinesVersion}:${syncVersion}`}
           onPick={pickFromTimeline}
-          onJump={select}
           onLong={dayActions}
           onMoon={(tithi) => once(() => nav.push('Moon', { tithi }))}
           onOpen={(id, routine) => once(() => (routine ? nav.push('Routine', { id }) : nav.push('Reminder', { id })))}
@@ -759,13 +758,6 @@ function DayDetail({
   const primaryDate = primary === 'bs' ? bsLabel(day, lang, true) : adLabel(day, lang, true)
   const otherDate = primary === 'bs' ? adLabel(day, lang, true) : bsLabel(day, lang, true)
   const { full } = patroDate(day, lang)
-  // Yoga · karana · nakshatra at sunrise, the way a printed patro lists them.
-  const limbLine = useMemo(() => {
-    const l = limbs(day)
-    const ne = lang === 'ne'
-    return [(ne ? YOGA_NE : YOGA_EN)[l.yoga], (ne ? KARANA_NE : KARANA_EN)[l.karana], (ne ? NAKSHATRA_NE : NAKSHATRA_EN)[l.nakshatra]].join(' · ')
-  }, [day, lang])
-
   return (
     <View layout={{ paddingHorizontal: open ? 20 : 16, paddingTop: open ? 8 : 16, gap: 12 }}>
       <View ref={card} layout={{ padding: open ? 0 : 18, gap: 12 }} style={open ? undefined : { background: t.groupedCard, cornerRadius: 22 }}>
@@ -811,8 +803,7 @@ function DayDetail({
           </View>
         )}
         <DetailsRow lang={lang} bare />
-        {dayDetails && <T size="sm" color={t.secondary}>{limbLine}</T>}
-        {dayDetails && <TithiSchedule day={day} primary={primary} lang={lang} bare />}
+        {dayDetails && <PanchangSchedule day={day} primary={primary} lang={lang} bare />}
         {status !== 'normal' && <WorkDayButton day={day} status={status} lang={lang} />}
       </View>
       {reminders.length > 0 && (

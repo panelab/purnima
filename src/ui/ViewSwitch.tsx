@@ -21,8 +21,8 @@ export const VIEWS: readonly { value: CalView; icon: IconName; label: StringKey;
   { value: 'lunar', icon: 'moon-stars', label: 'viewLunar', hint: 'viewLunarHint' },
 ]
 
-/** The three everyone starts with, plus the one in use. The rest wait behind More views. */
-const mainViews = (current: CalView) => VIEWS.filter((v) => v.value === 'grid' || v.value === 'day' || v.value === 'minimal' || v.value === current)
+/** The four everyone starts with, plus the one in use. The rest wait behind More views. */
+const mainViews = (current: CalView) => VIEWS.filter((v) => v.value === 'grid' || v.value === 'day' || v.value === 'minimal' || v.value === 'lunar' || v.value === current)
 
 /** One-tap mode bar in the calendar header: switches directly between Day, Grid, Timeline and Lunar. */
 export function ViewStrip({ view, lang }: { view: CalView; lang: Lang }) {

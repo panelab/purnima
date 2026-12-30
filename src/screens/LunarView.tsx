@@ -1,17 +1,19 @@
+import { nationalDay, patroEnds, patroTithi } from '../lib/national'
+import { presentSheet } from '../ui/Sheet'
+import { nepalClock } from '../lib/panchangTimes'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { List, ListDataSource, View, type ListItem, type ListRenderers, type ViewRef } from 'nitro-ui-renderer'
+import { List, ListDataSource, View, type ListItem, type ListRenderers } from 'nitro-ui-renderer'
 import { patroDate } from '../lib/tithiRepeat'
-import { panchang, tithiName } from '../lib/astro'
-import { TithiSchedule } from '../ui/TithiSchedule'
+import { tithiName } from '../lib/astro'
+import { PanchangSchedule } from '../ui/PanchangSchedule'
 import { festivalIcon } from '../lib/festivalIcons'
 import { formatTime } from '../lib/format'
 import { WEEKDAYS_SHORT, digits, tr, type Lang } from '../lib/i18n'
 import { adLabel, bsLabel, weekdayName } from '../lib/format'
 import {
   anomalySummary, buildLunarMonth, lunarCopy, lunarMonthLabel, pakshaSpanLabel, shortOtherDate,
-  pakshaLabel, type LunarMilestone,
+  pakshaLabel,
 } from '../lib/lunar'
-import { tithiOverride } from '../lib/remote'
 import type { Festival } from '../lib/festivals'
 import type { MonthModel } from '../lib/month'
 import type { AgendaItem } from '../state/agenda'
@@ -22,7 +24,6 @@ import { EventMark } from '../ui/EventMark'
 import { explain } from '../ui/ExplainSheet'
 import { MoonGlobe } from 'app-moonglobe'
 import { MoonGlyph } from '../ui/MoonGlyph'
-import { SPRING } from '../ui/motion'
 import { Pressable } from '../ui/Pressable'
 import { T } from '../ui/T'
 import { DARK, LIGHT, RADIUS, useTheme, type Theme } from '../ui/theme'
@@ -40,7 +41,6 @@ type Rows = {
     day: number
     lang: Lang
     tithi: number
-    step: number
     today: boolean
     label: string
     date: string
@@ -54,10 +54,6 @@ type Rows = {
     rise: string
     set: string
   }
-  keys: Row & {
-    title: string
-    slots: readonly LunarMilestone[]
-  }
   filter: Row & {
     mode: FilterMode
     allLabel: string
@@ -67,10 +63,13 @@ type Rows = {
     title: string
     month: string
     span: string
+    endsLabel: string
   }
   day: Row & {
     day: number
     num: string
+    end: string
+    tomorrow: string
     wd: string
     tithi: number
     highlight: boolean
@@ -112,8 +111,6 @@ export interface LunarViewProps {
   /** Changes when reminders, routines or synced calendars change. */
   dataKey: string
   onPick: (day: number) => void
-  /** Selects a day that may lie outside this month. */
-  onJump: (day: number) => void
   onOpen: (id: string, routine: boolean) => void
   onLong?: (day: number) => void
   onMoon?: (tithi: number) => void
@@ -122,21 +119,16 @@ export interface LunarViewProps {
 /** Row callbacks for recycled List cells, refreshed by the mounted view. */
 const actions = {
   pick: (_day: number) => {},
-  /** Selects a day and scrolls up to the card that shows it. */
-  show: (_day: number) => {},
   open: (_id: string, _routine: boolean) => {},
   setFilter: (_mode: FilterMode) => {},
   explain: (_tithi: number, _note: string, _day: number) => {},
   festival: (_f: Festival) => {},
   long: (_day: number) => {},
   moon: (_tithi: number) => {},
-  /** Opens the day of a tithi in the hero's fortnight. */
-  tithi: (_from: number, _tithi: number) => {},
 }
 
 const renderers: ListRenderers<Rows> = {
   hero: ({ item }) => <HeroRow {...item.data} />,
-  keys: ({ item }) => <KeyDatesRow {...item.data} />,
   filter: ({ item }) => <FilterRow {...item.data} />,
   paksha: ({ item }) => <PakshaRow {...item.data} />,
   day: ({ item }) => <DayRow {...item.data} />,
@@ -148,7 +140,6 @@ function createSource() {
   return new ListDataSource<Rows>({
     isContentEqualByType: {
       hero: (a, b) => a.data.sig === b.data.sig,
-      keys: (a, b) => a.data.sig === b.data.sig,
       filter: (a, b) => a.data.sig === b.data.sig,
       paksha: (a, b) => a.data.sig === b.data.sig,
       day: (a, b) => a.data.sig === b.data.sig,
@@ -159,16 +150,18 @@ function createSource() {
 }
 
 export function LunarView({
-  model, today, selected, land, lang, primary, weekend, agendaDays, dataKey, onPick, onJump, onOpen, onLong, onMoon,
+  model, today, selected, land, lang, primary, weekend, agendaDays, dataKey, onPick, onOpen, onLong, onMoon,
 }: LunarViewProps) {
   const t = useTheme()
   const [filter, setFilter] = useState<FilterMode>('all')
-  actions.pick = onPick
+  actions.pick = day => {
+    onPick(day)
+    presentSheet(<DayPanchang day={day} primary={primary} lang={lang} />)
+  }
   actions.open = onOpen
   actions.setFilter = setFilter
   actions.long = onLong ?? (() => {})
   actions.moon = onMoon ?? (() => {})
-  actions.tithi = (from, tithi) => onJump(dayOfTithi(from, tithi))
   actions.explain = (tithi, note) => explain({ kind: 'tithi', tithi, note }, lang)
   actions.festival = (f) => explain({ kind: 'festival', f }, lang)
 
@@ -188,8 +181,8 @@ export function LunarView({
     const other = primary === 'bs' ? adLabel(f.day, lang, true) : bsLabel(f.day, lang, true)
     const printed = patroDate(f.day, lang)
     const paksha = `${printed.lunar} ${printed.paksha} · ${digits(f.step, lang)}/${digits(15, lang)}`
-    const rise = formatTime(f.sunriseMs, lang)
-    const set = formatTime(f.sunsetMs, lang)
+    const rise = nepalClock(f.sunriseMs, lang).label
+    const set = nepalClock(f.sunsetMs, lang).label
     const observances = model.cells.find(c => c.day === f.day)?.events
       .filter(e => e.source === undefined || e.source === 'core')
       .map(e => lang === 'ne' ? e.ne : e.en).join(' / ') ?? ''
@@ -197,22 +190,13 @@ export function LunarView({
       type: 'hero',
       key: 'hero',
       data: {
-        day: f.day, tithi: f.tithi, step: f.step, today: f.isToday, label, date, other,
+        day: f.day, tithi: f.tithi, today: f.isToday, label, date, other,
         title: tithiName(f.tithi, lang === 'ne'),
         observances, paksha, primary, rise, set, dark, lang,
         riseLabel: tr('sunrise', lang), setLabel: tr('sunset', lang),
         sig: `${base}|${f.day}|${label}|${f.tithi}|${date}|${other}|${paksha}|${observances}|${rise}|${set}`,
       },
     })
-
-    if (lunar.milestones.length > 0) {
-      const title = lunarCopy('keyDates', lang)
-      out.push({
-        type: 'keys',
-        key: 'keys',
-        data: { title, slots: lunar.milestones, dark, sig: `${base}|${lunar.milestones.map((m) => `${m.tithi}:${m.date}:${m.countdown ?? ''}`).join('|')}` },
-      })
-    }
 
     const allLabel = lunarCopy('allDays', lang)
     const keyLabel = lunarCopy('keyDays', lang)
@@ -232,17 +216,19 @@ export function LunarView({
       const visible = filter === 'all' ? g.days : g.days.filter((d) => d.isKey)
       if (visible.length === 0) continue
 
-      const title = `${pakshaLabel(g.shukla, lang)} · ${lunarCopy(g.shukla ? 'waxing' : 'waning', lang)}`
+      const title = pakshaLabel(g.shukla, lang)
       const month = lunarMonthLabel(g.lunarMonth, g.adhik, lang)
       const span = `${pakshaSpanLabel(g.firstDay, g.lastDay, primary, lang)} ${calendar}`
       out.push({
         type: 'paksha',
         key: `p:${g.key}`,
-        data: { title, month, span, dark, sig: `${base}|${title}|${month}|${span}` },
+        data: { title, month, span, endsLabel: lang === 'ne' ? 'तिथि समाप्ति' : 'Tithi ends', dark, sig: `${base}|${title}|${month}|${span}` },
       })
 
       for (const d of visible) {
         const day = d.day
+        const boundary = patroEnds(day)[0]
+        const end = boundary === undefined ? undefined : nepalClock(boundary, lang)
         const isToday = day === today
         const isSel = day === selected
         const alone = d.festivals.length === 0 && d.agenda.length === 0
@@ -254,7 +240,9 @@ export function LunarView({
           type: 'day',
           key: `d:${day}`,
           data: {
-            day, num: digits(d.num, lang), wd: WEEKDAYS_SHORT[lang][d.weekdayIndex]!,
+            day, end: end?.label ?? (lang === 'ne' ? 'अहोरात्र' : 'All day'),
+            tomorrow: end && end.day > day ? (lang === 'ne' ? 'भोलिपल्ट' : 'Next day') : '',
+            num: digits(d.num, lang), wd: WEEKDAYS_SHORT[lang][d.weekdayIndex]!,
             tithi: d.tithi, highlight: d.badge !== 'normal', title, sub, red,
             today: isToday, selected: isSel, anomaly: d.anomaly !== 'none', alone, dark,
             sig: `${base}|${d.num}|${d.tithi}|${d.badge}|${isToday}|${isSel}|${red}|${alone}|${sub}`,
@@ -323,10 +311,6 @@ export function LunarView({
   // day. The hero is always the same row, so the alignment flips by a hair to ask again.
   const [taps, setTaps] = useState(0)
   useTabReselect('calendar', () => setTaps((n) => n + 1))
-  actions.show = (day) => {
-    onPick(day)
-    setTaps((n) => n + 1)
-  }
   const seen = useRef({ id: model.id, land, n: 0 })
   if (seen.current.id !== model.id || seen.current.land !== land) seen.current = { id: model.id, land, n: seen.current.n + 1 }
 
@@ -343,126 +327,65 @@ export function LunarView({
   )
 }
 
-function HeroRow({ day, tithi, step, today, label, date, other, title, paksha, primary, observances, riseLabel, setLabel, rise, set, dark, lang }: Rows['hero']) {
-  const t = dark ? DARK : LIGHT
+function DayPanchang({ day, lang, primary }: Pick<Rows['hero'], 'day' | 'lang' | 'primary'>) {
+  const t = useTheme()
+  const ne = lang === 'ne'
+  const date = (primary === 'bs' && bsLabel(day, lang, true)) || adLabel(day, lang, true)
+  const tithi = patroTithi(day)
+  const ends = patroEnds(day)
+  const repeated = patroTithi(day - 1) === tithi
+  const skipped = tithiName((tithi + 1) % 30, ne)
+  const note = ends.length === 2
+    ? ne ? `${skipped} दुई सूर्योदयबीच सुरु भएर सकिन्छ (तिथि क्षय)।` : `${skipped} begins and ends between sunrises (Kshaya).`
+    : ends.length === 0 || repeated
+      ? ne ? 'यो तिथि लगातार दुई सूर्योदयमा पर्छ (तिथि वृद्धि)।' : 'This tithi spans two sunrises (Vriddhi).'
+      : ''
   return (
-    <View layout={{ marginHorizontal: 16, marginTop: 10, padding: 16, gap: 12 }} style={{ cornerRadius: RADIUS.group, background: t.groupedCard }}>
+    <View layout={{ paddingHorizontal: 16, gap: 10 }}>
+      <T size="footnote" color={t.secondary}>{`${weekdayName(day, lang)} · ${date}`}</T>
+      <T size="headline" weight="bold">{patroDate(day, lang).full}</T>
+      {note !== '' && <T size="sm" color={t.primaryText}>{note}</T>}
+      <PanchangSchedule day={day} lang={lang} primary={primary} bare />
+    </View>
+  )
+}
+
+function HeroRow({ day, tithi, today, label, date, other, title, paksha, observances, riseLabel, setLabel, rise, set, dark, lang }: Rows['hero']) {
+  const t = dark ? DARK : LIGHT
+  const ne = lang === 'ne'
+  const ends = patroEnds(day)
+  return (
+    <View layout={{ marginHorizontal: 16, marginTop: 8, padding: 16, gap: 10 }} style={{ cornerRadius: RADIUS.group, background: t.groupedCard }}>
       <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View layout={{ flex: 1 }}>
-          <T size="footnote" weight="semibold" color={today ? t.primaryText : t.secondary} iosRenderer="label">{label}</T>
-          {/* Only the tithi name opens its explainer. */}
-          <Pressable onPress={() => actions.explain(tithi, paksha, day)} haptic="selection" pressScale={0.96} layout={{ alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center' }}>
-            <T size={24} weight="bold" color={t.foreground} iosRenderer="label">{title}</T>
+        <View layout={{ flex: 1, gap: 2 }}>
+          <T size="footnote" weight="semibold" color={today ? t.primaryText : t.secondary}>{`${label} · ${date}`}</T>
+          <Pressable onPress={() => actions.explain(tithi, paksha, day)} haptic="selection" layout={{ minHeight: 42, justifyContent: 'center' }}>
+            <T size={26} weight="bold" color={t.foreground}>{title}</T>
           </Pressable>
-          <T size="sm" weight="medium" color={t.secondary} iosRenderer="label">{paksha}</T>
-          <T size="sm" weight="semibold" color={t.foreground} layout={{ marginTop: 6 }} iosRenderer="label">{date}</T>
-          <T size="footnote" color={t.secondary} iosRenderer="label">{other}</T>
+          <T size="sm" color={t.secondary}>{paksha}</T>
+          <T size="caption" color={t.secondary}>{other}</T>
         </View>
-        {/* The moon turns under a finger and opens its own page on a tap. */}
-        <MoonGlobe tithi={tithi} onTap={() => actions.moon(tithi)} layout={{ width: 108, height: 108 }} />
+        <MoonGlobe tithi={tithi} onTap={() => actions.moon(tithi)} layout={{ width: 78, height: 78 }} />
       </View>
-      <Fortnight day={day} shukla={tithi < 15} step={step} dark={dark} />
       {observances !== '' && <T size="sm" weight="semibold" color={t.primaryText}>{observances}</T>}
-      <TithiSchedule day={day} primary={primary} lang={lang} bare />
-      <View layout={{ flexDirection: 'row', gap: 12, paddingTop: 12 }}>
-        <View layout={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1 }} style={{ background: t.separator }} />
-        <SunTime label={riseLabel} time={rise} rise dark={dark} />
-        <SunTime label={setLabel} time={set} rise={false} dark={dark} />
-      </View>
-    </View>
-  )
-}
-
-/**
- * The day a tithi falls on, walking from `from` inside the same fortnight. A tithi that no sunrise
- * touches has no day of its own, so the walk stops on the day after it.
- */
-function dayOfTithi(from: number, tithi: number): number {
-  const at = (d: number) => tithiOverride(d) ?? panchang(d).tithi
-  const start = at(from)
-  if (start === tithi) return from
-  const dir = tithi > start ? 1 : -1
-  for (let d = from + dir; Math.abs(d - from) <= 17; d += dir) {
-    const x = at(d)
-    if (x === tithi || (dir > 0 ? x > tithi || x < start : x < tithi || x > start)) return d
-  }
-  return from
-}
-
-/** The fifteen moons of the fortnight, the day's own one larger with a mark under it. A tap goes to that tithi's day. */
-function Fortnight({ day, shukla, step, dark }: { day: number; shukla: boolean; step: number; dark: boolean }) {
-  const t = dark ? DARK : LIGHT
-  const current = useRef<ViewRef>(null)
-  // The chosen moon springs up to size; the first draw is still.
-  const seen = useRef(day)
-  useLayoutEffect(() => {
-    const v = current.current
-    if (v === null || seen.current === day) return
-    seen.current = day
-    v.setScale(0.6, 0.6, 1)
-    v.animateSpring(SPRING.bouncy[0], SPRING.bouncy[1], () => v.setScale(1, 1, 1)).startAnimation()
-  }, [day])
-  return (
-    <View layout={{ flexDirection: 'row', marginHorizontal: -4 }}>
-      {Array.from({ length: 15 }, (_, i) => {
-        const on = i + 1 === step
-        const tithi = shukla ? i : i + 15
-        return (
-          <Pressable key={i} onPress={() => { if (!on) actions.tithi(day, tithi) }} haptic="selection" pressScale={0.8}
-            layout={{ flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <View ref={on ? current : undefined}>
-              <MoonGlyph tithi={tithi} size={on ? 22 : 14} dark={dark} />
-            </View>
-            {on && <View layout={{ position: 'absolute', bottom: 1, width: 6, height: 6 }} style={{ background: t.primary, cornerRadius: 3 }} />}
-          </Pressable>
-        )
-      })}
-    </View>
-  )
-}
-
-function SunTime({ label, time, rise, dark }: { label: string; time: string; rise: boolean; dark: boolean }) {
-  const t = dark ? DARK : LIGHT
-  return (
-    <View layout={{ flex: 1, flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-      <Icon name={rise ? 'sunrise' : 'sunset'} size={22} color={t.iconMuted} />
-      <View layout={{ flex: 1 }}>
-        <T size="caption" color={t.secondary} iosRenderer="label">{label}</T>
-        <T size="sm" weight="semibold" color={t.foreground} iosRenderer="label">{time}</T>
-      </View>
-    </View>
-  )
-}
-
-/** Purnima, Aunsi and the Ekadashis, two to a row. A tap selects the day. */
-function KeyDatesRow({ title, slots, dark }: Rows['keys']) {
-  const t = dark ? DARK : LIGHT
-  const pairs = Array.from({ length: Math.ceil(slots.length / 2) }, (_, i) => slots.slice(i * 2, i * 2 + 2))
-  return (
-    <View layout={{ marginHorizontal: 16, marginTop: 20, gap: 8 }}>
-      <T size="footnote" weight="semibold" color={t.secondary} layout={{ paddingHorizontal: 4 }} iosRenderer="label">{title}</T>
-      {pairs.map((pair) => (
-        <View key={pair[0]!.day} layout={{ flexDirection: 'row', gap: 8 }}>
-          {pair.map((slot) => (
-            <Pressable
-              key={slot.day}
-              onPress={() => actions.show(slot.day)}
-              haptic="selection"
-              pressScale={0.97}
-              layout={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, minHeight: 84 }}
-              style={{ background: slot.countdown !== undefined ? t.primarySoft : t.groupedCard, cornerRadius: RADIUS.card }}
-            >
-              <MoonGlyph tithi={slot.tithi} size={MOON} dark={dark} sphere />
-              <View layout={{ flex: 1, gap: 1 }}>
-                <T size="sm" weight="semibold" color={t.foreground} iosRenderer="label">{slot.name}</T>
-                <T size="footnote" color={t.secondary} iosRenderer="label">{slot.date}</T>
-                {/* Only the next one counts down. */}
-                {slot.countdown !== undefined && <T size="footnote" weight="semibold" color={t.primaryText} iosRenderer="label">{slot.countdown}</T>}
-              </View>
-            </Pressable>
-          ))}
+      <Pressable onPress={() => actions.pick(day)} haptic="selection"
+        layout={{ paddingHorizontal: 12, paddingVertical: 10, gap: 10, flexDirection: 'row', alignItems: 'center', minHeight: 52 }}
+        style={{ background: t.primarySoft, cornerRadius: 14 }}>
+        <View layout={{ flex: 1, gap: 4 }}>
+          {ends.length === 0 && <T weight="semibold" color={t.primaryText}>{ne ? 'अर्को सूर्योदयसम्म' : 'Through next sunrise'}</T>}
+          {ends.map((at, i) => {
+            const clock = nepalClock(at, lang)
+            const when = clock.day > day ? (ne ? 'भोलिपल्ट ' : 'Next day ') : ''
+            const name = tithiName((patroTithi(day) + i + 1) % 30, ne)
+            return <T key={at} weight="semibold" color={t.primaryText}>{`${when}${clock.label} · ${ne ? 'उपरान्त' : 'Then'} ${name}`}</T>
+          })}
+          <T size="caption" color={t.secondary}>{nationalDay(day)
+            ? ne ? 'राष्ट्रिय पञ्चाङ्ग · नेपाल समय' : 'National Panchang · Nepal time'
+            : ne ? 'गणना गरिएको · नेपाल समय' : 'Calculated · Nepal time'}</T>
         </View>
-      ))}
+        <Icon name="chevron-right" size={18} color={t.primaryText} />
+      </Pressable>
+      <T size="footnote" color={t.secondary}>{`${riseLabel} ${rise}    ·    ${setLabel} ${set}`}</T>
     </View>
   )
 }
@@ -471,7 +394,7 @@ function FilterRow({ mode, allLabel, keyLabel, dark }: Rows['filter']) {
   const t = dark ? DARK : LIGHT
   return (
     <View
-      layout={{ flexDirection: 'row', padding: 4, marginHorizontal: 16, marginTop: 20 }}
+      layout={{ flexDirection: 'row', padding: 4, marginHorizontal: 16, marginTop: 12 }}
       style={{ background: t.groupedCard, cornerRadius: 24 }}
     >
       {(['all', 'key'] as const).map((value) => (
@@ -491,11 +414,14 @@ function FilterRow({ mode, allLabel, keyLabel, dark }: Rows['filter']) {
   )
 }
 
-function PakshaRow({ title, month, span, dark }: Rows['paksha']) {
+function PakshaRow({ title, month, span, endsLabel, dark }: Rows['paksha']) {
   const t = dark ? DARK : LIGHT
   return (
     <View layout={{ marginHorizontal: 20, marginTop: 22, marginBottom: 2, gap: 3 }}>
-      <T size="headline" weight="bold" color={t.foreground} iosRenderer="label">{title}</T>
+      <View layout={{ flexDirection: 'row', gap: 8, alignItems: 'baseline' }}>
+        <T size="headline" weight="bold" color={t.foreground} layout={{ flex: 1 }} iosRenderer="label">{title}</T>
+        <T size="footnote" weight="semibold" color={t.secondary}>{endsLabel}</T>
+      </View>
       <View layout={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 10, rowGap: 3 }}>
         <T size="footnote" weight="medium" color={t.secondary} iosRenderer="label" layout={{ maxWidth: '100%' }}>{month}</T>
         <T size="footnote" weight="medium" color={t.secondary} iosRenderer="label" layout={{ maxWidth: '100%' }}>{span}</T>
@@ -509,7 +435,7 @@ function dayCard(t: Theme, today: boolean, selected: boolean): string {
   return today ? t.primarySoft : selected ? t.selected : t.groupedCard
 }
 
-function DayRow({ day, num, wd, tithi, highlight, title, sub, red, today, selected, anomaly, alone, dark }: Rows['day']) {
+function DayRow({ day, end, tomorrow, num, wd, tithi, highlight, title, sub, red, today, selected, anomaly, alone, dark }: Rows['day']) {
   const t = dark ? DARK : LIGHT
   const accent = today || highlight
   const holiday = today && !dark ? t.danger : t.holiday
@@ -520,8 +446,8 @@ function DayRow({ day, num, wd, tithi, highlight, title, sub, red, today, select
       haptic="selection"
       pressScale={alone ? 0.985 : 1}
       layout={{
-        flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: 8,
-        paddingLeft: 10, paddingRight: 14, paddingVertical: 10, minHeight: 68,
+        flexDirection: 'row', alignItems: 'center', gap: 9, marginHorizontal: 16, marginTop: 4,
+        paddingLeft: 10, paddingRight: 14, paddingVertical: 10, minHeight: 62,
       }}
       style={{ background: dayCard(t, today, selected), cornerRadius: RADIUS.card, maskedCorners: alone ? undefined : ['topLeft', 'topRight'] }}
     >
@@ -534,12 +460,16 @@ function DayRow({ day, num, wd, tithi, highlight, title, sub, red, today, select
         <T weight={accent ? 'bold' : 'semibold'} color={accent ? t.primaryText : t.foreground} iosRenderer="label">{title}</T>
         <T size="footnote" color={anomaly ? t.warning : t.secondary} iosRenderer="label">{sub}</T>
       </View>
+      <View layout={{ alignItems: 'flex-end', maxWidth: '30%', gap: 2 }}>
+        <T size="sm" weight="semibold" color={t.foreground}>{end}</T>
+        {tomorrow !== '' && <T size="caption" color={t.secondary}>{tomorrow}</T>}
+      </View>
     </Pressable>
   )
 }
 
 /** The moon in a day row; an event's icon is centred under it. */
-const MOON = 38
+const MOON = 30
 
 function DetailRow({ day, id, routine, f, text, sub, icon, holiday, today, selected, last, dark }: Rows['detail']) {
   const t = dark ? DARK : LIGHT

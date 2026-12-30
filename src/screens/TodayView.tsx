@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AnimationCurve, GestureRecognizerState, PanGestureRecognizer, ScrollView, ScrollViewContent, View, useSafeAreaInsets, type ViewRef,
 } from 'nitro-ui-renderer'
-import { localSunriseMs, localSunsetMs, KARANA_EN, KARANA_NE, NAKSHATRA_EN, NAKSHATRA_NE, YOGA_EN, YOGA_NE, limbs, tithiName } from '../lib/astro'
+import { localSunriseMs, localSunsetMs, tithiName } from '../lib/astro'
 import { dayToAd, dayToBs, dayToMs, weekday } from '../lib/bs'
 import { patroDate } from '../lib/tithiRepeat'
 import { eventsOn } from '../lib/remote'
@@ -11,7 +11,7 @@ import { AD_MONTHS, BS_MONTHS, WEEKDAYS_SHORT, digits, tr, type Lang } from '../
 import { completeWithUndo, remindersBetween, type Reminder } from '../state/reminders'
 import { Chip, Header, IconButton, Page, Section, Separator, SplitPage, TodayPill } from '../ui/components'
 import { ViewButton } from '../ui/ViewSwitch'
-import { TithiSchedule } from '../ui/TithiSchedule'
+import { PanchangSchedule } from '../ui/PanchangSchedule'
 import { WeatherChip } from '../ui/WeatherCard'
 import { useSettings } from '../state/settings'
 import { dayStatus, isWeekend, useWeek, weekOf } from '../state/week'
@@ -75,7 +75,7 @@ export function TodayView({
   const other = primary === 'bs'
     ? `${AD_MONTHS[lang][ad.m - 1]} ${digits(ad.d, lang)}, ${digits(ad.y, lang)}`
     : bs === null ? '' : `${BS_MONTHS[lang][bs.m - 1]} ${digits(bs.d, lang)}, ${digits(bs.y, lang)}`
-  const { lunar, paksha, full, tithi } = patroDate(day, lang)
+  const { lunar, paksha, tithi } = patroDate(day, lang)
   const holiday = festivals.some((f) => f.holiday)
   const w = useWeek()
   const dayOff = isWeekend(w, day)
@@ -222,8 +222,7 @@ export function TodayView({
           </View>
 
           <DetailsRow lang={lang} />
-          {dayDetails && <TithiSchedule day={day} primary={primary} lang={lang} />}
-          {dayDetails && <PanchangCard day={day} lang={lang} line={full} />}
+          {dayDetails && <PanchangSchedule day={day} primary={primary} lang={lang} />}
 
           {showRoutines && <RoutineSection routines={routines} day={day} lang={lang} onOpen={onRoutine} />}
 
@@ -319,39 +318,5 @@ function Tile({ icon, label, value, sub, sub2, onPress }: { icon: IconName; labe
       <T size="caption" color={t.secondary} numberOfLines={1}>{sub}</T>
       {sub2 !== undefined && <T size="caption" color={t.secondary} numberOfLines={1}>{sub2}</T>}
     </Pressable>
-  )
-}
-
-/** The day's panchang in one card: lunar month, paksha and tithi, then yoga, karana and nakshatra at sunrise. */
-function PanchangCard({ day, lang, line }: { day: number; lang: Lang; line: string }) {
-  const t = useTheme()
-  const l = useMemo(() => limbs(day), [day])
-  const ne = lang === 'ne'
-  const cells: readonly [string, string][] = [
-    [tr('yoga', lang), (ne ? YOGA_NE : YOGA_EN)[l.yoga]!],
-    [tr('karana', lang), (ne ? KARANA_NE : KARANA_EN)[l.karana]!],
-    [tr('nakshatra', lang), (ne ? NAKSHATRA_NE : NAKSHATRA_EN)[l.nakshatra]!],
-  ]
-  return (
-    <View layout={{ padding: 16, gap: 12 }} style={{ background: t.groupedCard, cornerRadius: 20 }}>
-      <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Icon name="sparkles" size={20} color={t.iconMuted} />
-        <T size="caption" weight="semibold" color={t.secondary}>{tr('panchang', lang)}</T>
-      </View>
-      <T size="headline" weight="bold">{line}</T>
-      {/* Full-width rows, never three narrow tiles: names like Uttara Bhadrapada and Vishkambha
-          always show whole, wrapping if they must. */}
-      <View style={{ background: t.card, cornerRadius: 14 }}>
-        {cells.map(([label, value], i) => (
-          <View key={label}>
-            {i > 0 && <View layout={{ height: 1, marginLeft: 14 }} style={{ background: t.separator }} />}
-            <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 }}>
-              <T size="sm" color={t.secondary} layout={{ width: 88 }}>{label}</T>
-              <T weight="semibold" textAlign="end" layout={{ flex: 1 }}>{value}</T>
-            </View>
-          </View>
-        ))}
-      </View>
-    </View>
   )
 }
