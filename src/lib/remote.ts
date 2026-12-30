@@ -11,6 +11,7 @@
  * and bumps a version so the month cache and screens rebuild once.
  */
 
+import { nationalDay } from './national'
 import core from '../../server/core/core.json'
 import { CORE_EDITION, type WireEvent } from '../../shared/api'
 import { adMonthLength, adToDay, bsMonthLength, bsToDay, dayToAd, dayToBs } from './bs'
@@ -100,6 +101,11 @@ export function isWorked(day: number): boolean {
 /** The published tithi for a day, when it differs from the computed one. */
 export function tithiOverride(day: number): number | undefined {
   return tithis.get(day)
+}
+
+/** Use the published sunrise label with its associated end times as one record. */
+export function calendarTithi(day: number, calculated: number): number {
+  return nationalDay(day)?.[2] ?? tithiOverride(day) ?? calculated
 }
 
 /** First day of each occurrence of an event that can touch [first, last]. */

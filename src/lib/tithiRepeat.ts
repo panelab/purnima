@@ -13,7 +13,7 @@
 import { lunarMonthOfLunation, msFromJd, newMoonJde, panchang, tithiName } from './astro'
 import { dateToDay, dayToAd } from './bs'
 import { LUNAR_MONTHS, tr, type Lang } from './i18n'
-import { tithiOverride } from './remote'
+import { calendarTithi } from './remote'
 
 const SYNODIC = 29.530588861
 
@@ -29,7 +29,7 @@ export interface TithiKey {
 /** Tithi at sunrise (a published correction wins) and the lunar month it belongs to. */
 export function tithiKey(day: number): TithiKey {
   const p = panchang(day)
-  const tithi = tithiOverride(day) ?? p.tithi
+  const tithi = calendarTithi(day, p.tithi)
   // A correction across Aunsi also moves the month boundary.
   const lunation = p.tithi === 29 && tithi === 0 ? p.lunation + 1 : p.tithi === 0 && tithi === 29 ? p.lunation - 1 : p.lunation
   const m = lunarMonthOfLunation(lunation)

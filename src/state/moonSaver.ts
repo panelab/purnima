@@ -5,7 +5,8 @@
  */
 
 import { MoonSaver } from 'app-moonglobe'
-import { elongation, jdFromMs, tithiAtMs, tithiName } from '../lib/astro'
+import { elongation, jdFromMs, tithiName } from '../lib/astro'
+import { patroTithiAt } from '../lib/national'
 import { todayDay } from '../lib/bs'
 import { bsLabel, weekdayName } from '../lib/format'
 import { getSettings, subscribeSettings } from './settings'
@@ -35,7 +36,7 @@ export function startMoonSaver() {
   const { lang } = getSettings()
   const today = todayDay()
   const now = Date.now()
-  native?.start(`${weekdayName(today, lang)}, ${bsLabel(today, lang, true)}`, tithiName(tithiAtMs(now), lang === 'ne'), elongation(jdFromMs(now)))
+  native?.start(`${weekdayName(today, lang)}, ${bsLabel(today, lang, true)}`, tithiName(patroTithiAt(now), lang === 'ne'), elongation(jdFromMs(now)))
 }
 
 /** Android's Screen saver settings; false where the phone has none. */

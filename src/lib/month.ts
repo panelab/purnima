@@ -5,7 +5,7 @@ import { adMonthLength, adToDay, bsMonthLength, bsToDay, dayToAd, dayToBs, weekd
 import { BoundedCache } from './cache'
 import { cacheStore } from '../state/storage'
 import type { Festival } from './festivals'
-import { eventsOn, isWorked, remoteVersion, tithiOverride } from './remote'
+import { eventsOn, isWorked, remoteVersion, calendarTithi } from './remote'
 
 export interface Cell {
   readonly day: number
@@ -136,7 +136,7 @@ export function monthModel(ref: MonthRef, primary: 'bs' | 'ad', weekStart: numbe
       other,
       otherFirst: other === 1,
       otherMonth: primary === 'bs' ? ad.m : (bs?.m ?? 1),
-      tithi: tithiOverride(day) ?? tithis[i]!,
+      tithi: calendarTithi(day, tithis[i]!),
       weekend: weekly && !mine,
       events,
       holiday: events.some(f => f.holiday),

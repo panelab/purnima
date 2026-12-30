@@ -7,14 +7,15 @@
  * and calling panchang() only once per paksha header plus once for the focus day.
  */
 
-import { localSunriseMs, localSunsetMs, lunarMonthOfLunation, panchang, sunPlaceKey, tithiName, type Panchang } from './astro'
+import { patroSunrise, patroSunset } from './national'
+import { lunarMonthOfLunation, panchang, tithiName, type Panchang } from './astro'
 import { dayToAd, dayToBs, weekday } from './bs'
 import { BoundedCache } from './cache'
 import type { Festival } from './festivals'
 import { adLabel, bsLabel } from './format'
 import { LUNAR_MONTHS, WEEKDAYS_SHORT, digits, relativeDays, tr, type Lang } from './i18n'
 import type { MonthModel } from './month'
-import { tithiOverride } from './remote'
+import { calendarTithi } from './remote'
 import type { AgendaItem } from '../state/agenda'
 
 export type TithiBadge = 'purnima' | 'aunsi' | 'ekadashi' | 'normal'
@@ -170,7 +171,7 @@ export function buildLunarMonth(
   agendaDays: ReadonlyMap<number, readonly AgendaItem[]>,
   dataKey = '',
 ): LunarMonthModel {
-  const cacheKey = `${model.key}|${today}|${selected}|${lang}|${primary}|${weekend}|${dataKey}|${sunPlaceKey()}`
+  const cacheKey = `${model.key}|${today}|${selected}|${lang}|${primary}|${weekend}|${dataKey}`
   const cached = lunarMonthModelCache.get(cacheKey)
   if (cached !== undefined) return cached
   const { first, last } = model
@@ -184,7 +185,7 @@ export function buildLunarMonth(
     }
   }
   if (prevTithi === undefined) {
-    prevTithi = tithiOverride(first - 1) ?? panchang(first - 1).tithi
+    prevTithi = calendarTithi(first - 1, panchang(first - 1).tithi)
   }
 
   const milestones: LunarMilestone[] = []
@@ -202,7 +203,7 @@ export function buildLunarMonth(
   let totalDays = 0
   let keyCount = 0
 
-  for (const c of model.cells) {
+  for (const [i, c] of model.cells.entries()) {
     if (!c.inMonth) continue
     totalDays++
     const day = c.day
@@ -211,9 +212,13 @@ export function buildLunarMonth(
     const step = (tithi % 15) + 1
     const badge = tithiBadgeKind(tithi)
 
-    const delta = (tithi - prevTithi + 30) % 30
-    const anomaly: TithiAnomaly = delta === 0 ? 'repeated' : delta === 2 ? 'skipped' : 'none'
-    const skippedTithi = delta === 2 ? (prevTithi + 1) % 30 : undefined
+    // Attach kshaya to the sunrise day containing BOTH crossings. Vriddhi
+    // is visible on both dates, including across the edge of the month.
+    const next = model.cells[i + 1]?.tithi ?? calendarTithi(day + 1, panchang(day + 1).tithi)
+    const delta = (next - tithi + 30) % 30
+    const second = prevTithi === tithi
+    const anomaly: TithiAnomaly = delta === 2 ? 'skipped' : second || delta === 0 ? 'repeated' : 'none'
+    const skippedTithi = delta === 2 ? (tithi + 1) % 30 : undefined
     prevTithi = tithi
 
     const festivals = c.events
@@ -225,7 +230,7 @@ export function buildLunarMonth(
     if (isKey) keyCount++
 
     // One entry for a repeated tithi, even when the pair spans the month boundary.
-    if (badge !== 'normal' && (day === first || anomaly !== 'repeated')) {
+    if (badge !== 'normal' && (day === first || !second)) {
       const name = tithiName(tithi, lang === 'ne')
       const upcoming = !highlighted && day >= today && today >= first
       if (upcoming) highlighted = true
@@ -283,8 +288,7 @@ export function buildLunarMonth(
       ? today
       : first
   const fp = panchang(focusDay)
-  const published = tithiOverride(focusDay)
-  const focusTithi = published ?? fp.tithi
+  const focusTithi = calendarTithi(focusDay, fp.tithi)
   const focusShukla = focusTithi < 15
   const focusMonth = monthAtSunrise(fp, focusTithi)
 
@@ -296,8 +300,8 @@ export function buildLunarMonth(
     badge: tithiBadgeKind(focusTithi),
     lunarMonth: focusShukla ? focusMonth.amanta : focusMonth.purnimanta,
     adhik: focusMonth.adhik,
-    sunriseMs: localSunriseMs(focusDay),
-    sunsetMs: localSunsetMs(focusDay),
+    sunriseMs: patroSunrise(focusDay),
+    sunsetMs: patroSunset(focusDay),
     isToday: focusDay === today,
   }
 

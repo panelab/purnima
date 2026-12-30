@@ -16,7 +16,7 @@ const KTM_LON = 85.324
 /** Nepal Standard Time, UTC+5:45, in minutes. */
 export const NPT_OFFSET_MIN = 345
 /** ΔT ≈ 69 s for 2020–2030. */
-const DELTA_T_DAYS = 69 / 86400
+export const DELTA_T_DAYS = 69 / 86400
 const SYNODIC = 29.530588861
 
 const norm = (deg: number) => ((deg % 360) + 360) % 360
@@ -376,9 +376,22 @@ export function yogaAt(jde: number): number {
 /** Karana (half a tithi) as a name index into KARANA_EN/NE: 0-6 the moving seven, 7-10 the fixed four. */
 export function karanaAt(jde: number): number {
   const half = Math.floor(elongation(jde) / 6) % 60
+  return karanaIndex(half)
+}
+
+export function karanaIndex(half: number): number {
   if (half === 0) return 10 // Kimstughna, first half of Shukla Pratipada
   if (half >= 57) return 7 + (half - 57) // Shakuni, Chatushpada, Naga
   return (half - 1) % 7
+}
+
+/** Even half-tithi crossings coincide exactly with the bundled tithi ephemeris.
+ * Use the angle only to distinguish the two halves, including near 360° wrap. */
+export function karanaAtMs(ms: number): number {
+  const tithi = tithiAtMs(ms)
+  const phase = elongation(jdFromMs(ms) + DELTA_T_DAYS)
+  const angle = norm(phase - 12 * tithi + 180) - 180
+  return karanaIndex(tithi * 2 + (angle >= 6 ? 1 : 0))
 }
 
 const limbsCache = new BoundedCache<number, { readonly nakshatra: number; readonly yoga: number; readonly karana: number }>(256)
@@ -393,8 +406,7 @@ export function limbs(day: number): { nakshatra: number; yoga: number; karana: n
   const a = ayanamsa(jde)
   const nakshatra = Math.floor(norm(moon - a) / ARC) % 27
   const yoga = Math.floor(norm(sun - a + moon - a) / ARC) % 27
-  const half = Math.floor(norm(moon - sun) / 6) % 60
-  const karana = half === 0 ? 10 : half >= 57 ? 7 + (half - 57) : (half - 1) % 7
+  const karana = karanaAtMs(sunriseMs(day))
   const out = { nakshatra, yoga, karana }
   limbsCache.set(day, out)
   return out
