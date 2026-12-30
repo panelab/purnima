@@ -6,6 +6,8 @@ A Nepali calendar for phones. Bikram Sambat and Gregorian dates side by side, ti
 
 Built with [NitroUI](https://nitro-ui.dev) (React on Hermes, native views on iOS and Android).
 
+[Annual calendar and Panchang update guide](update.md)
+
 ## How it works
 
 **Compute locally, correct remotely.** The app computes BS dates, tithis and the standard festivals on the phone, so it opens instantly and works offline. A small server publishes only what the computation can't know:
