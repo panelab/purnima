@@ -116,22 +116,20 @@ export function WorkDayButton({ day, status, lang }: { day: number; status: 'off
   )
 }
 
-/** The day's checklist as a compact grouped list; the circle ticks an item for that day. */
-/** One row that folds the tithi timings and the panchang away, and remembers the choice. */
-export function DetailsRow({ lang, bare = false }: { lang: Lang; bare?: boolean }) {
+/** One row that folds nakshatra, yoga and karana away, and remembers the choice. */
+export function DetailsRow({ lang }: { lang: Lang }) {
   const t = useTheme()
   const { dayDetails } = useSettings()
   return (
     <Pressable onPress={() => updateSettings({ dayDetails: !dayDetails })} haptic="light" pressScale={0.98}
-      layout={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: bare ? 0 : 16 }}
-      style={bare ? undefined : { background: t.groupedCard, cornerRadius: 16 }}>
-      <Icon name="sparkles" size={22} color={t.iconMuted} />
-      <T size="sm" weight="medium" color={bare ? t.secondary : t.foreground} layout={{ flex: 1 }}>{tr('dayDetails', lang)}</T>
-      <Icon name={dayDetails ? 'chevron-down' : 'chevron-right'} size={20} color={t.iconMuted} />
+      layout={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
+      <T weight="medium" color={t.primaryText} layout={{ flex: 1 }}>{tr('dayDetails', lang)}</T>
+      <Icon name={dayDetails ? 'chevron-down' : 'chevron-right'} size={20} color={t.primaryText} />
     </Pressable>
   )
 }
 
+/** The day's checklist as a compact grouped list; the circle ticks an item for that day. */
 export function RoutineSection({ routines, day, lang, onOpen }: { routines: readonly Routine[]; day: number; lang: Lang; onOpen: (id: string) => void }) {
   const t = useTheme()
   // Hooks before the early return; they hand back fresh values after each tick.

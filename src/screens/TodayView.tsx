@@ -2,29 +2,26 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AnimationCurve, GestureRecognizerState, PanGestureRecognizer, ScrollView, ScrollViewContent, View, useSafeAreaInsets, type ViewRef,
 } from 'nitro-ui-renderer'
-import { localSunriseMs, localSunsetMs, tithiName } from '../lib/astro'
 import { dayToAd, dayToBs, dayToMs, weekday } from '../lib/bs'
-import { patroDate } from '../lib/tithiRepeat'
 import { eventsOn } from '../lib/remote'
 import { formatTime, weekdayName } from '../lib/format'
 import { AD_MONTHS, BS_MONTHS, WEEKDAYS_SHORT, digits, tr, type Lang } from '../lib/i18n'
 import { completeWithUndo, remindersBetween, type Reminder } from '../state/reminders'
 import { Chip, Header, IconButton, Page, Section, Separator, SplitPage, TodayPill } from '../ui/components'
 import { ViewButton } from '../ui/ViewSwitch'
-import { PanchangSchedule } from '../ui/PanchangSchedule'
+import { DaySky } from '../ui/DaySky'
 import { WeatherChip } from '../ui/WeatherCard'
 import { useSettings } from '../state/settings'
 import { dayStatus, isWeekend, useWeek, weekOf } from '../state/week'
 import { useRoutineShown, useRoutinesOn } from '../state/routines'
 import { useCalendarDataVersion } from '../state/sync'
-import { DetailsRow, EventPill, RoutineSection, WorkDayButton } from '../ui/CalendarBits'
+import { EventPill, RoutineSection, WorkDayButton } from '../ui/CalendarBits'
 import { Celebration } from '../ui/Celebration'
 import { moodFor } from '../lib/season'
 import { occasionOn } from '../lib/occasions'
 import { playEffect } from '../ui/Effects'
 import { haptic } from '../ui/feedback'
-import { explain } from '../ui/ExplainSheet'
-import { Icon, type IconName } from '../ui/Icon'
+import { Icon } from '../ui/Icon'
 import { SPRING, project, heading } from '../ui/motion'
 import { DayStrip } from '../ui/DayStrip'
 import { Pressable } from '../ui/Pressable'
@@ -75,7 +72,6 @@ export function TodayView({
   const other = primary === 'bs'
     ? `${AD_MONTHS[lang][ad.m - 1]} ${digits(ad.d, lang)}, ${digits(ad.y, lang)}`
     : bs === null ? '' : `${BS_MONTHS[lang][bs.m - 1]} ${digits(bs.d, lang)}, ${digits(bs.y, lang)}`
-  const { lunar, paksha, tithi } = patroDate(day, lang)
   const holiday = festivals.some((f) => f.holiday)
   const w = useWeek()
   const dayOff = isWeekend(w, day)
@@ -83,7 +79,7 @@ export function TodayView({
   const accent = holiday || dayOff ? t.holiday : t.primary
   // The day's mood (a festival, else the season) marks the card's corner; tapping it lets the mood
   // drift across the card. A festival plays it once by itself per app session, unless turned off.
-  const { celebrate, showRoutines, dayDetails } = useSettings()
+  const { celebrate, showRoutines } = useSettings()
   const routineShown = useRoutineShown()
   const win = useWindow()
   const insets = useSafeAreaInsets()
@@ -216,13 +212,9 @@ export function TodayView({
   )
   const rest = (
     <>
-          <View layout={{ flexDirection: 'row', gap: 12 }}>
-            <Tile onPress={() => explain({ kind: 'tithi', tithi: tithi }, lang)} icon="moon" label={`${tr('tithiLabel', lang)} · ${lunar}`} value={tithiName(tithi, lang === 'ne')} sub={`${paksha} ${tr('paksha', lang)}`} />
-            <Tile icon="sunrise" label={tr('sunLabel', lang)} value={formatTime(localSunriseMs(day), lang)} sub={`${tr('setsAt', lang)} ${formatTime(localSunsetMs(day), lang)}`} />
+          <View layout={{ padding: 18 }} style={{ background: t.groupedCard, cornerRadius: RADIUS.card }}>
+            <DaySky day={day} primary={primary} lang={lang} />
           </View>
-
-          <DetailsRow lang={lang} />
-          {dayDetails && <PanchangSchedule day={day} primary={primary} lang={lang} />}
 
           {showRoutines && <RoutineSection routines={routines} day={day} lang={lang} onOpen={onRoutine} />}
 
@@ -303,20 +295,5 @@ export function TodayView({
       {pill}
       </View>
     </Page>
-  )
-}
-
-function Tile({ icon, label, value, sub, sub2, onPress }: { icon: IconName; label: string; value: string; sub: string; sub2?: string; onPress?: () => void }) {
-  const t = useTheme()
-  return (
-    <Pressable onPress={onPress ?? (() => {})} disabled={onPress === undefined} pressScale={0.97} layout={{ flex: 1, padding: 16, gap: 4 }} style={{ background: t.groupedCard, cornerRadius: 20 }}>
-      <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Icon name={icon} size={20} color={t.iconMuted} />
-        <T size="caption" weight="semibold" color={t.secondary} numberOfLines={1}>{label}</T>
-      </View>
-      <T size="headline" weight="bold" color={t.foreground} numberOfLines={1}>{value}</T>
-      <T size="caption" color={t.secondary} numberOfLines={1}>{sub}</T>
-      {sub2 !== undefined && <T size="caption" color={t.secondary} numberOfLines={1}>{sub2}</T>}
-    </Pressable>
   )
 }

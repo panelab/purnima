@@ -5,8 +5,8 @@
 
 import { useState } from 'react'
 import { View } from 'nitro-ui-renderer'
-import { localSunriseMs, localSunsetMs } from '../lib/astro'
 import { dayToMs, todayDay } from '../lib/bs'
+import { sunTimes } from '../lib/dayTimeline'
 import { adLabel, bsLabel, formatTime, weekdayName } from '../lib/format'
 import { digits, relativeDays, tr, type Lang } from '../lib/i18n'
 import { eventsOn } from '../lib/remote'
@@ -67,6 +67,7 @@ function DayActions({ day, lang, primary, on }: { day: number; lang: Lang; prima
   const reminders = remindersBetween(dayToMs(day), dayToMs(day + 1))
   const hidden = Math.max(0, festivals.length - LISTED) + Math.max(0, reminders.length - LISTED)
   const status = dayStatus(getWeek(), day)
+  const sun = sunTimes(day, lang)
   const rows: { icon: IconName; label: string; run: (day: number) => void }[] = [
     { icon: 'bell', label: tr('addReminder', lang), run: on.reminder },
   ]
@@ -91,10 +92,10 @@ function DayActions({ day, lang, primary, on }: { day: number; lang: Lang; prima
         <T size="sm" color={t.secondary}>{`${other} · ${patroDate(day, lang).full}`}</T>
         {!naming && <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8 }}>
           <Icon name="sunrise" size={20} color={t.iconMuted} />
-          <T size="sm" color={t.secondary} numberOfLines={1}>{formatTime(localSunriseMs(day), lang)}</T>
+          <T size="sm" color={t.secondary} numberOfLines={1}>{sun.rise}</T>
           <View layout={{ width: 8 }} />
           <Icon name="sunset" size={20} color={t.iconMuted} />
-          <T size="sm" color={t.secondary} numberOfLines={1}>{formatTime(localSunsetMs(day), lang)}</T>
+          <T size="sm" color={t.secondary} numberOfLines={1}>{sun.set}</T>
         </View>}
       </View>
       {!naming && (festivals.length > 0 || reminders.length > 0) && (

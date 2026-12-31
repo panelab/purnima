@@ -39,7 +39,7 @@ test('changes carry through to the next sunrise including short and long tithis'
 
 test('Nepal clock rounds across midnight and uses Nepali digits', () => {
   expect(nepalClock(Date.UTC(2026, 11, 30, 18, 14, 40), 'ne')).toEqual({
-    day: adToDay(2026, 12, 31), label: '००:००',
+    day: adToDay(2026, 12, 31), minutes: 0, label: '००:००',
   })
 })
 
@@ -48,7 +48,7 @@ test('national Panchang timings use the Nepal tables, including both Purnima-day
   const times = panchangTimes(day)
   expect(times.initial.tithi).toBe(14)
   expect(times.changes.filter(c => c.limb === 'tithi').map(c => nepalClock(c.at, 'en'))).toEqual([
-    { day, label: '08:00' }, { day: day + 1, label: '05:39' },
+    { day, minutes: 480, label: '08:00' }, { day: day + 1, minutes: 339, label: '05:39' },
   ])
   expect(patroSpans(day).map(s => s.tithi)).toEqual([14, 15, 16])
   expect(patroSpans(day + 1)[0]).toEqual(patroSpans(day)[2]!)
@@ -61,7 +61,7 @@ test('one Tritiya is shared by two Kathmandu sunrises in January 2027', () => {
   const spans = patroSpans(day)
   expect(spans.map(s => s.tithi)).toEqual([2])
   expect(patroSpans(day + 1)[0]).toEqual(spans[0]!)
-  expect(nepalClock(spans[0]!.end, 'en')).toEqual({ day: day + 1, label: '07:10' })
+  expect(nepalClock(spans[0]!.end, 'en')).toEqual({ day: day + 1, minutes: 430, label: '07:10' })
 })
 
 test('published and projected spans agree with sunrise labels throughout 2026–2084 BS end', () => {

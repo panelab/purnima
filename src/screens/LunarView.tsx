@@ -1,11 +1,12 @@
-import { nationalDay, patroEnds, patroTithi } from '../lib/national'
+import { patroEnds, patroTithi } from '../lib/national'
 import { presentSheet } from '../ui/Sheet'
-import { nepalClock } from '../lib/panchangTimes'
+import { nepalTime } from '../lib/dayTimeline'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { List, ListDataSource, View, type ListItem, type ListRenderers } from 'nitro-ui-renderer'
 import { patroDate } from '../lib/tithiRepeat'
 import { tithiName } from '../lib/astro'
 import { PanchangSchedule } from '../ui/PanchangSchedule'
+import { TithiSchedule } from '../ui/TithiSchedule'
 import { festivalIcon } from '../lib/festivalIcons'
 import { formatTime } from '../lib/format'
 import { WEEKDAYS_SHORT, digits, tr, type Lang } from '../lib/i18n'
@@ -181,8 +182,8 @@ export function LunarView({
     const other = primary === 'bs' ? adLabel(f.day, lang, true) : bsLabel(f.day, lang, true)
     const printed = patroDate(f.day, lang)
     const paksha = `${printed.lunar} ${printed.paksha} · ${digits(f.step, lang)}/${digits(15, lang)}`
-    const rise = nepalClock(f.sunriseMs, lang).label
-    const set = nepalClock(f.sunsetMs, lang).label
+    const rise = nepalTime(f.sunriseMs, lang).label
+    const set = nepalTime(f.sunsetMs, lang).label
     const observances = model.cells.find(c => c.day === f.day)?.events
       .filter(e => e.source === undefined || e.source === 'core')
       .map(e => lang === 'ne' ? e.ne : e.en).join(' / ') ?? ''
@@ -228,7 +229,7 @@ export function LunarView({
       for (const d of visible) {
         const day = d.day
         const boundary = patroEnds(day)[0]
-        const end = boundary === undefined ? undefined : nepalClock(boundary, lang)
+        const end = boundary === undefined ? undefined : nepalTime(boundary, lang)
         const isToday = day === today
         const isSel = day === selected
         const alone = d.festivals.length === 0 && d.agenda.length === 0
@@ -341,21 +342,19 @@ function DayPanchang({ day, lang, primary }: Pick<Rows['hero'], 'day' | 'lang' |
       ? ne ? 'यो तिथि लगातार दुई सूर्योदयमा पर्छ (तिथि वृद्धि)।' : 'This tithi spans two sunrises (Vriddhi).'
       : ''
   return (
-    <View layout={{ paddingHorizontal: 16, gap: 10 }}>
-      <T size="footnote" color={t.secondary}>{`${weekdayName(day, lang)} · ${date}`}</T>
-      <T size="headline" weight="bold">{patroDate(day, lang).full}</T>
+    <View layout={{ paddingHorizontal: 20, gap: 14 }}>
+      <T size="headline" weight="bold">{`${weekdayName(day, lang)}, ${date}`}</T>
       {note !== '' && <T size="sm" color={t.primaryText}>{note}</T>}
-      <PanchangSchedule day={day} lang={lang} primary={primary} bare />
+      <TithiSchedule day={day} lang={lang} primary={primary} />
+      <PanchangSchedule day={day} lang={lang} />
     </View>
   )
 }
 
-function HeroRow({ day, tithi, today, label, date, other, title, paksha, observances, riseLabel, setLabel, rise, set, dark, lang }: Rows['hero']) {
+function HeroRow({ day, primary, tithi, today, label, date, other, title, paksha, observances, riseLabel, setLabel, rise, set, dark, lang }: Rows['hero']) {
   const t = dark ? DARK : LIGHT
-  const ne = lang === 'ne'
-  const ends = patroEnds(day)
   return (
-    <View layout={{ marginHorizontal: 16, marginTop: 8, padding: 16, gap: 10 }} style={{ cornerRadius: RADIUS.group, background: t.groupedCard }}>
+    <View layout={{ marginHorizontal: 16, marginTop: 8, padding: 18, gap: 12 }} style={{ cornerRadius: RADIUS.group, background: t.groupedCard }}>
       <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View layout={{ flex: 1, gap: 2 }}>
           <T size="footnote" weight="semibold" color={today ? t.primaryText : t.secondary}>{`${label} · ${date}`}</T>
@@ -368,24 +367,12 @@ function HeroRow({ day, tithi, today, label, date, other, title, paksha, observa
         <MoonGlobe tithi={tithi} onTap={() => actions.moon(tithi)} layout={{ width: 78, height: 78 }} />
       </View>
       {observances !== '' && <T size="sm" weight="semibold" color={t.primaryText}>{observances}</T>}
-      <Pressable onPress={() => actions.pick(day)} haptic="selection"
-        layout={{ paddingHorizontal: 12, paddingVertical: 10, gap: 10, flexDirection: 'row', alignItems: 'center', minHeight: 52 }}
-        style={{ background: t.primarySoft, cornerRadius: 14 }}>
-        <View layout={{ flex: 1, gap: 4 }}>
-          {ends.length === 0 && <T weight="semibold" color={t.primaryText}>{ne ? 'अर्को सूर्योदयसम्म' : 'Through next sunrise'}</T>}
-          {ends.map((at, i) => {
-            const clock = nepalClock(at, lang)
-            const when = clock.day > day ? (ne ? 'भोलिपल्ट ' : 'Next day ') : ''
-            const name = tithiName((patroTithi(day) + i + 1) % 30, ne)
-            return <T key={at} weight="semibold" color={t.primaryText}>{`${when}${clock.label} · ${ne ? 'उपरान्त' : 'Then'} ${name}`}</T>
-          })}
-          <T size="caption" color={t.secondary}>{nationalDay(day)
-            ? ne ? 'राष्ट्रिय पञ्चाङ्ग · नेपाल समय' : 'National Panchang · Nepal time'
-            : ne ? 'गणना गरिएको · नेपाल समय' : 'Calculated · Nepal time'}</T>
-        </View>
-        <Icon name="chevron-right" size={18} color={t.primaryText} />
+      <TithiSchedule day={day} primary={primary} lang={lang} title={tr('tithiLabel', lang)} />
+      <T size="footnote" color={t.secondary}>{`${riseLabel} ${rise}, ${setLabel.toLowerCase()} ${set}`}</T>
+      <Pressable onPress={() => actions.pick(day)} haptic="selection" layout={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
+        <T weight="medium" color={t.primaryText} layout={{ flex: 1 }}>{tr('dayDetails', lang)}</T>
+        <Icon name="chevron-right" size={20} color={t.primaryText} />
       </Pressable>
-      <T size="footnote" color={t.secondary}>{`${riseLabel} ${rise}    ·    ${setLabel} ${set}`}</T>
     </View>
   )
 }

@@ -77,5 +77,5 @@ export function nepalClock(ms: number, lang: Lang) {
   const day = Math.floor(minute / 1440)
   const time = minute - day * 1440
   const pad = (n: number) => digits(String(n).padStart(2, '0'), lang)
-  return { day, label: `${pad(Math.floor(time / 60))}:${pad(time % 60)}` }
+  return { day, minutes: time, label: `${pad(Math.floor(time / 60))}:${pad(time % 60)}` }
 }

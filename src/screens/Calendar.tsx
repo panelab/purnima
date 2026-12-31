@@ -4,10 +4,8 @@ import {
   type ViewRef,
 } from 'nitro-ui-renderer'
 import { useNavigation } from 'nitro-ui-navigation'
-import { localSunriseMs, localSunsetMs } from '../lib/astro'
 import { dayToAd, dayToBs, dayToMs, todayDay } from '../lib/bs'
 import type { Festival } from '../lib/festivals'
-import { patroDate } from '../lib/tithiRepeat'
 import { eventsOn } from '../lib/remote'
 import { adLabel, bsLabel, formatTime, otherRangeLabel, weekdayName } from '../lib/format'
 import { AD_MONTHS, BS_MONTHS, WEEKDAYS_SHORT, digits, tr, type Lang } from '../lib/i18n'
@@ -20,7 +18,7 @@ import { markDays, setMarking, startMarking, toggleMark, useMarking, useMarks, t
 import { dayStatus, useWeek } from '../state/week'
 import { routinesOn, useRoutinesVersion, type Routine } from '../state/routines'
 import { useCalendarDataVersion } from '../state/sync'
-import { DetailsRow, EventLine, HolidayPill, RoutineSection, WorkDayButton, WorkingPill, eventTone } from '../ui/CalendarBits'
+import { EventLine, HolidayPill, RoutineSection, WorkDayButton, WorkingPill, eventTone } from '../ui/CalendarBits'
 import { WeatherChip } from '../ui/WeatherCard'
 import { Chip, Header, IconButton, Page, Row, Section, Separator, SplitPage } from '../ui/components'
 import { DayCell, TILE_MIN, ZOOMS, cellGrow, decorate, fitMonth, monthPrints, tileHeight, type Zoom } from '../ui/DayCell'
@@ -43,7 +41,7 @@ import { TodayView } from './TodayView'
 import { LunarView } from './LunarView'
 import { MinimalView } from './MinimalView'
 import { openDayActions } from '../ui/DayActions'
-import { PanchangSchedule } from '../ui/PanchangSchedule'
+import { DaySky } from '../ui/DaySky'
 import { openDateConverter } from '../ui/DateConverter'
 import { ViewButton } from '../ui/ViewSwitch'
 import { MonthDays, monthHighlights } from '../ui/MonthGlance'
@@ -752,12 +750,11 @@ function DayDetail({
   const festivals = useMemo(() => eventsOn(day), [day, dataVersion])
   const holiday = festivals.some((f) => f.holiday)
   const status = dayStatus(useWeek(), day)
-  const { showRoutines, dayDetails } = useSettings()
+  const { showRoutines } = useSettings()
   const routines = useMemo(() => (showRoutines ? routinesOn(day) : NO_ROUTINES), [day, dataVersion, showRoutines])
 
   const primaryDate = primary === 'bs' ? bsLabel(day, lang, true) : adLabel(day, lang, true)
   const otherDate = primary === 'bs' ? adLabel(day, lang, true) : bsLabel(day, lang, true)
-  const { full } = patroDate(day, lang)
   return (
     <View layout={{ paddingHorizontal: open ? 20 : 16, paddingTop: open ? 8 : 16, gap: 12 }}>
       <View ref={card} layout={{ padding: open ? 0 : 18, gap: 12 }} style={open ? undefined : { background: t.groupedCard, cornerRadius: 22 }}>
@@ -778,32 +775,9 @@ function DayDetail({
             <Icon name="plus" size={26} color={t.onPrimary} />
           </Pressable>
         </View>
-        <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Icon name="moon" size={22} color={t.iconMuted} />
-          <View layout={{ flex: 1 }}>
-            <T weight="medium" color={t.foreground}>{full}</T>
-          </View>
-        </View>
-        <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          {/* The icons say which is which, so the two times always fit on one line. */}
-          <Icon name="sunrise" size={22} color={t.iconMuted} />
-          <T size="sm" color={t.secondary} numberOfLines={1}>{formatTime(localSunriseMs(day), lang)}</T>
-          <View layout={{ width: 8 }} />
-          <Icon name="sunset" size={22} color={t.iconMuted} />
-          <T size="sm" color={t.secondary} numberOfLines={1}>{formatTime(localSunsetMs(day), lang)}</T>
-        </View>
-        {festivals.length > 0 && (
-          <View layout={{ paddingTop: 12, gap: 2 }}>
-            <View layout={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1 }} style={{ background: t.separator }} />
-            <View layout={{ flexDirection: 'row', alignItems: 'baseline' }}>
-              <T size="footnote" weight="semibold" color={t.secondary} layout={{ flex: 1 }}>{tr('dayObservances', lang)}</T>
-              <T size="caption" color={t.muted}>{digits(festivals.length, lang)}</T>
-            </View>
-            {festivals.map((f) => <EventLine key={f.id ?? f.en} f={f} lang={lang} />)}
-          </View>
-        )}
-        <DetailsRow lang={lang} bare />
-        {dayDetails && <PanchangSchedule day={day} primary={primary} lang={lang} bare />}
+        {festivals.length > 0 && <View>{festivals.map((f) => <EventLine key={f.id ?? f.en} f={f} lang={lang} />)}</View>}
+        <View layout={{ height: 1, marginVertical: 4 }} style={{ background: t.separator }} />
+        <DaySky day={day} primary={primary} lang={lang} />
         {status !== 'normal' && <WorkDayButton day={day} status={status} lang={lang} />}
       </View>
       {reminders.length > 0 && (
