@@ -1,28 +1,19 @@
 package app.purnima.calendar
 
-import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProvider
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.*
-import android.os.Bundle
 import android.widget.RemoteViews
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class NepaliWidget : YearWidget()
 class EnglishWidget : YearWidget()
 
-open class YearWidget : AppWidgetProvider() {
-    companion object {
-        const val ACTION_MIDNIGHT = "app.purnima.calendar.WIDGET_MIDNIGHT"
-    }
-
+open class YearWidget : DayWidget() {
     private val nepali = this is NepaliWidget
     private val months = "बैशाख जेठ असार साउन भदौ असोज कात्तिक मंसिर पुस माघ फागुन चैत".split(" ")
     private val weekdays = "सोमबार मंगलबार बुधबार बिहिबार शुक्रबार शनिबार आइतबार".split(" ")
@@ -31,48 +22,7 @@ open class YearWidget : AppWidgetProvider() {
 
     private fun digits(value: Int) = value.toString().map { "०१२३४५६७८९"[it.digitToInt()] }.joinToString("")
 
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        ids.forEach { update(context, manager, it) }
-        scheduleMidnight(context)
-    }
-
-    override fun onDisabled(context: Context) {
-        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(midnightIntent(context))
-    }
-
-    /*
-     * The turn of the day. Android 8+ no longer delivers DATE_CHANGED to manifest receivers, so the
-     * widget only redrew on its hourly update and could show yesterday for up to an hour. An exact
-     * alarm one second past local midnight, aimed at this widget class, redraws it on time; each
-     * redraw sets the next one.
-     */
-    private fun midnightIntent(context: Context): PendingIntent =
-        PendingIntent.getBroadcast(context, javaClass.name.hashCode(), Intent(context, javaClass).setAction(ACTION_MIDNIGHT),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-
-    private fun scheduleMidnight(context: Context) {
-        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val at = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() + 1_000
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S || am.canScheduleExactAlarms()) {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC, at, midnightIntent(context))
-        } else {
-            am.setAndAllowWhileIdle(AlarmManager.RTC, at, midnightIntent(context))
-        }
-    }
-
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
-        update(context, manager, id)
-    }
-
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        if (intent.action in listOf(ACTION_MIDNIGHT, Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)) {
-            val manager = AppWidgetManager.getInstance(context)
-            onUpdate(context, manager, manager.getAppWidgetIds(ComponentName(context, javaClass)))
-        }
-    }
-
-    private fun update(context: Context, manager: AppWidgetManager, id: Int) {
+    override fun update(context: Context, manager: AppWidgetManager, id: Int) {
         val date = LocalDate.now()
         val bs = if (this is EnglishWidget) null else nepaliDate(context, date)
         val weekday = if (nepali) weekdays[date.dayOfWeek.value - 1]
