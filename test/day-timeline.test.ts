@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test'
 import { adToDay, bsToDay } from '../src/lib/bs'
+import { contrast, inkOn } from '../src/lib/contrast'
 import { LANES, hourLabel, nepalTime, panchangLanes, sunTimes, tithiDay, type Stretch } from '../src/lib/dayTimeline'
+import { OCCASIONS } from '../src/lib/occasions'
 
 /** The stretches fill the bar from sunrise to sunrise with no gap or overlap. */
 function fills(list: readonly Stretch[]) {
@@ -34,6 +36,17 @@ test('a skipped tithi has its own stretch, and times are written as in the rest 
   expect(nepalTime(stretches[1]!.end, 'ne')).toEqual({ day: day + 1, label: 'बिहान ५:३९' })
   expect([12, 18, 0].map((h) => hourLabel(h, 'en'))).toEqual(['12 PM', '6 PM', '12 AM'])
   expect([12, 18, 0].map((h) => hourLabel(h, 'ne'))).toEqual(['दिउँसो १२', 'बेलुका ६', 'राति १२'])
+})
+
+test('every occasion theme reads: text on its accent, and its accent as text', () => {
+  const ground = { light: ['#fcfcfc', '#f4f4f5'], dark: ['#0e0e10', '#1d1d20'] }
+  for (const o of OCCASIONS) {
+    for (const mode of ['light', 'dark'] as const) {
+      const [primary, text, soft] = o[mode]
+      expect([o.id, mode, contrast(primary, inkOn(primary)) >= 4.5]).toEqual([o.id, mode, true])
+      for (const bg of [soft, ...ground[mode]]) expect([o.id, mode, bg, contrast(text, bg) >= 4.5]).toEqual([o.id, mode, bg, true])
+    }
+  }
 })
 
 test('sunrise is the Panchang one in Nepal time until a location is known', () => {

@@ -5,6 +5,7 @@
 
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import { Appearance } from 'nitro-ui-renderer'
+import { inkOn } from '../lib/contrast'
 
 export interface Theme {
   readonly dark: boolean
@@ -187,8 +188,8 @@ export function applyAccentOverlay(key: string, light: readonly [string, string,
   if (key === overlayKey) return
   overlayKey = key
   overlay = light === null || dark === null ? null : {
-    light: { primary: light[0], primaryText: light[1], primarySoft: light[2] },
-    dark: { primary: dark[0], primaryText: dark[1], primarySoft: dark[2] },
+    light: { primary: light[0], onPrimary: inkOn(light[0]), primaryText: light[1], primarySoft: light[2] },
+    dark: { primary: dark[0], onPrimary: inkOn(dark[0]), primaryText: dark[1], primarySoft: dark[2] },
   }
   rebuild()
 }

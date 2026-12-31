@@ -69,7 +69,7 @@ export const OCCASIONS: readonly Occasion[] = [
     id: 'dashain', nepali: true, name: { en: 'Dashain', ne: 'दशैं' },
     greeting: { en: 'Happy Dashain! May the tika and jamara bring you blessings.', ne: 'विजया दशमीको हार्दिक शुभकामना! टीका र जमराले आशीर्वाद ल्याओस्।' },
     icon: 'plant-2', color: '#d97706', from: 'ghatasthapana', to: 'kojagrat-purnima',
-    light: ['#b4231b', '#9f1f18', '#fbe9e6'], dark: ['#e0453a', '#ff8a7f', '#3a1412'],
+    light: ['#b4231b', '#9f1f18', '#fbe9e6'], dark: ['#d1362b', '#ff8a7f', '#3a1412'],
     effect: { kind: 'kites', icons: [], colors: ['#dc2626', '#f59e0b', '#16a34a', '#2563eb', '#db2777'] },
   },
   {
@@ -123,13 +123,13 @@ export const OCCASIONS: readonly Occasion[] = [
     id: 'shivaratri', nepali: true, name: { en: 'Maha Shivaratri', ne: 'महाशिवरात्रि' },
     greeting: { en: 'Har Har Mahadev! Happy Shivaratri.', ne: 'हर हर महादेव! महाशिवरात्रिको शुभकामना।' },
     icon: 'trident', color: '#6366f1', from: 'maha-shivaratri', to: 'maha-shivaratri',
-    light: ['#4338ca', '#3730a3', '#e8e7fb'], dark: ['#6366f1', '#a5b4fc', '#1c1c3c'],
+    light: ['#4338ca', '#3730a3', '#e8e7fb'], dark: ['#5b5ee6', '#a5b4fc', '#1c1c3c'],
   },
   {
     id: 'janai-purnima', nepali: true, name: { en: 'Janai Purnima', ne: 'जनै पूर्णिमा' },
     greeting: { en: 'Happy Janai Purnima and Raksha Bandhan!', ne: 'जनै पूर्णिमा तथा रक्षाबन्धनको शुभकामना!' },
     icon: 'om', color: '#ca8a04', from: 'janai-purnima', to: 'gai-jatra',
-    light: ['#a16207', '#8a5406', '#fbf2d9'], dark: ['#eab308', '#fde047', '#2f2508'],
+    light: ['#b45309', '#9a4708', '#fbf0dc'], dark: ['#eab308', '#fde047', '#2f2508'],
   },
   {
     id: 'janmashtami', nepali: true, name: { en: 'Krishna Janmashtami', ne: 'कृष्ण जन्माष्टमी' },
@@ -141,7 +141,7 @@ export const OCCASIONS: readonly Occasion[] = [
     id: 'saraswati', nepali: true, name: { en: 'Saraswati Puja', ne: 'सरस्वती पूजा' },
     greeting: { en: 'Happy Saraswati Puja! Wishing you wisdom.', ne: 'सरस्वती पूजाको शुभकामना! विद्या बुद्धि प्राप्त होस्।' },
     icon: 'book', color: '#ca8a04', from: 'basanta-panchami', to: 'basanta-panchami',
-    light: ['#a16207', '#8a5406', '#fbf2d9'], dark: ['#eab308', '#fde047', '#2f2508'],
+    light: ['#b45309', '#9a4708', '#fbf0dc'], dark: ['#eab308', '#fde047', '#2f2508'],
   },
   {
     id: 'indra-jatra', nepali: true, name: { en: 'Indra Jatra', ne: 'इन्द्रजात्रा' },
@@ -167,7 +167,8 @@ export const OCCASIONS: readonly Occasion[] = [
     id: 'new-year', nepali: false, name: { en: 'New Year', ne: 'नयाँ वर्ष (अंग्रेजी)' },
     greeting: { en: 'Happy New Year! Here is to a great year ahead.', ne: 'नयाँ अंग्रेजी वर्षको शुभकामना!' },
     icon: 'confetti', color: '#eab308', ad: [12, 31, 1, 1],
-    light: ['#a16207', '#8a5406', '#fbf2d9'], dark: ['#eab308', '#fde047', '#2f2508'],
+    // A midnight sky by day, gold by night.
+    light: ['#312e81', '#312e81', '#e8e8f6'], dark: ['#f2c14e', '#f6d27a', '#2b2413'],
     effect: { kind: 'burst', icons: ['star-fill', 'sparkles-fill', 'circle'], colors: ['#facc15', '#f472b6', '#60a5fa', '#34d399', '#ffffff'], gift: true },
   },
   {
@@ -188,7 +189,7 @@ export const OCCASIONS: readonly Occasion[] = [
     id: 'easter', nepali: false, name: { en: 'Easter', ne: 'इस्टर' },
     greeting: { en: 'Happy Easter!', ne: 'इस्टरको शुभकामना!' },
     icon: 'egg', color: '#a855f7', adOf: easter,
-    light: ['#7c3aed', '#6d28d9', '#efe8fd'], dark: ['#a855f7', '#d8b4fe', '#2a1440'],
+    light: ['#7c3aed', '#6d28d9', '#efe8fd'], dark: ['#9b45ea', '#d8b4fe', '#2a1440'],
     effect: { kind: 'fall', icons: ['egg-fill', 'egg-fill', 'butterfly-fill', 'flower-fill'], colors: ['#f9a8d4', '#a5b4fc', '#86efac', '#fde68a', '#c4b5fd'] },
   },
 ]
