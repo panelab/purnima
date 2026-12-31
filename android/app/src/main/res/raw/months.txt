@@ -1,2 +1,291 @@
 -20717
 223222101011223231101011232321110012132321110102223222101011223312101011232321110012132321110102223222101011223321101011232321110012222322011011223222101011223321101011232321110012222322011011223222101011232321101011232321110012222322101011223222101011232321101011232321110102222322101011223222101011232321110011232321110102223222101011223222101011232321110012132321110102223222101011223321101011232321110012132321110102223222101011223321101011232321110012222322011002223222101011223321101011232321110012222322011011223222101011223321101011232321110012222322011011223222101011232321101011232321110102222322101011223222101011232321110011232321110102222322101011223222101011232321110012132321110102223222101011223231101011232321110012132321110102223222101011223321101011232321110012132322011002223222101011223321101011232321110012222322011011223222101011223321101011232321110012222322011011223222101011232321101011232321110012222322101011223222101011232321110011232321110102222322101011223222101011232321110011232321110102223222101011223231101011232321110012132321110102223222101011223321101011232321110012132322010102223222101011223321101011232321110012222322011002223222101011223321101011232321110012222322011011223222101011232321101011232321110012222322101011223222101011232321110011232321110102222322101011223222101011232321110011232321110102223222101011223222101011223221110111232312110111132321110111223222110111123312110111132321110111132321110111
+20192
+fghijklmnopqrt0123456789abcdefghijklmnopqrst023456789aabcdefghijklmnpqrst0123456789abcdefghijklmnopqst01234567789abcdefghijlmnopqrst0123456789abcdefghijklmopqrst01233456789abcdefhijklmnopqrst0123456789abcdefghijkmnopqrrst0123456789abcdfghijklmnopqrst0012345679abcdefghijklmnopqrst0123456789abcefghijklmmnopqrst012345689abcdefghijklmnoopqrst123456789abcdefghijklmnopqrst012346789abcdefghiijklmnopqrt0123456789abcdefghijklmnopqrst023456789abcdeffghijklmnpqrst0123456789abcdefghijklmnopqst0123456789abbcdefghiklmnopqrst0123456789abcdefghijklmopqrst01234567789abcdefgijklmnopqrst0123456789abcdefghijkmnopqrst00123456789abcdeghijklmnopqrst0122345678abcdefghijklmnopqrst0123456789abcdfghijklmnoppqrst012345679abcdefghijklmnopqrst0123456789abcefghiijklmnopqrst012356789abcdefghijkllmnopqrt012345689abcdeefghijklmnopqrst123456789abcdefghiijklmnoprst013456789abbcdefghijklmnopqrt0123456789abcdeffghijkmnopqrst1234567789abcdefghijklmnpqrst01234567899abcdefhijklmnopqrst0123456789abcdefghijlmnopqrst01223456789abcdeghijklmnopqrst01233456789abdefghiklmnopqqrst0123456789abcdeghijklmnopqrsst0123456789bcdefghijklmnopqrst0123456789abcefghijklmmnopqrst012346789abcdefghijklmnopqrst012345689abcdefghiijklmnopqrst023456789abcdefghijklmmnpqrst013456789abcdeffghijklmnopqrt0123456789abcdefghijkklnopqrst123456789aabcdefghijklmnoprst0123456789abcddefgijklmnopqrst0223456789abcdefghijklnopqrst01234456789abcdefhijklmnopqrst01234566789abdefghiklmnopqrsst0123456789abcdeghijklmnopqrst00123456789acdefghjklmnnopqrst0123456789abcefghijklmnopqqrst012345789abcdefghijklmnopqrst012345679abcdefghijklmmnopqrst123456789abcdefghijklmnopqrst012456789abcdefghiijklmnopqrt012345789aabcdefghijklmnopqrst023456789abcddefghijklmnopqst0123456789abcdefghhiklmnopqrst1234567789abcdefghijklmnpqrst01234567789abcdefgijklmnopqrst01234567899acdefghijkmnopqrst01123456789abcdeghijklmnopqrst01233456789acdefghjklmnopqrrst0123456789abcefghijklmnopqrst0112345689abcdeghijklmnoopqrst012345678abcdefghijklmnopqrst0123456789abdefghijjklmnopqrst012456789abcdefghijkllmnopqrt012345689abcddefghijklmnopqrst023456789abcdeffghijklmnopqst0123456789abcdefghijjklnopqrst0234567899abcdefghijklmnoprst0123456789aabcdefghiklmnopqrst0123456789abcdefghijklmopqrst01234456789abcdefhijklmnopqrst01234567789bcdefghjklmnopqrst00123456789abcefghijklmnopqrst0123456789abcdeghijklmnopqrrst0123456789bcdefghijklmnopqrst0123456789abdefghijklmnnopqrst012346789abcdefghijklmnopqqst012345679abcdefgghijklmnopqrst013456789abcdefghiijklmnopqrt0123457899abcdefghijkklmopqrst023456789abccdefghijklmnopqst0123456789abcdeefghijkmnopqrst0234556789abcdefghijklmnpqrst01234567889abcdefhijklmnopqrst0123456789abcdefghjklmnopqrst01234456789abcefghijlmnopqrrst0123456789abcdeghijklmnopqrst01123456789bcdefghjklmnoopqrst0123456789abcefghijklmnopqqrst012345789abcdefghijklmnopqrst0123456789bcdefghijjklmnopqrst012456789abcdefghijkklmnopqrs012345679aabcdefghijklmnopqrst013456789abcdeefghijklmnopqrt0123456789abcdefghhijklnopqrst0234567899abcdefghijklmnoqrst0123456789abcddfghijklmnopqrt01234556789abcdefghiklmnopqrst01234567889abdefghijkmnopqrst01123456789abcdeghijklmnopqrst01234456789acdefgijklmnopqrrst0123456789abcefghijklmnopqrstt012345679abcdefgijkllmnopqrst0123456789abdefghijklmmnopqrst012346789abcdefghijklmnnopqrs0123456789bcddefghijklmnopqrst013456789abcdefgghijklmn
+0|Nepali New Year|नयाँ वर्ष
+10|Loktantra Diwas|लोकतन्त्र दिवस
+17|Labour Day|मजदुर दिवस
+28|Buddha Jayanti|बुद्ध जयन्ती
+45|Ganatantra Diwas|गणतन्त्र दिवस
+117|Janai Purnima|जनै पूर्णिमा
+124|Krishna Janmashtami|कृष्ण जन्माष्टमी
+134|Hartalika Teej|हरितालिका तीज
+158|Sambidhan Diwas|संविधान दिवस
+161|Ghatasthapana|घटस्थापना
+168|Fulpati|फूलपाती
+169|Maha Ashtami|महाअष्टमी
+170|Maha Navami|महानवमी
+171|Vijaya Dashami|विजया दशमी
+172|Dashain Ekadashi|पापाङ्कुशा एकादशी
+173|Dashain holiday|दशैं बिदा
+175|Kojagrat Purnima|कोजाग्रत पूर्णिमा
+189|Kukur Tihar|कुकुर तिहार
+190|Tihar holiday|तिहार बिदा
+191|Govardhan Puja|गोवर्धन पूजा
+192|Bhai Tika|भाइटीका
+193|Tihar holiday|तिहार बिदा
+196|Chhath Parva|छठ पर्व
+234|Udhauli Parva|उधौली पर्व
+255|Christmas|क्रिसमस
+260|Tamu Lhosar|तमु ल्होसार
+272|Prithvi Jayanti|पृथ्वी जयन्ती
+276|Maghe Sankranti|माघे संक्रान्ति
+307|Maha Shivaratri|महाशिवरात्रि
+311|Prajatantra Diwas|प्रजातन्त्र दिवस
+322|Holi (Hills)|होली (पहाड)
+323|Holi (Terai)|होली (तराई)
+328|Women’s Day|नारी दिवस
+347|Ram Navami|रामनवमी
+365|Nepali New Year|नयाँ वर्ष
+375|Loktantra Diwas|लोकतन्त्र दिवस
+382|Labour Day|मजदुर दिवस
+410|Ganatantra Diwas|गणतन्त्र दिवस
+501|Janai Purnima|जनै पूर्णिमा
+508|Krishna Janmashtami|कृष्ण जन्माष्टमी
+518|Hartalika Teej|हरितालिका तीज
+523|Sambidhan Diwas|संविधान दिवस
+545|Ghatasthapana|घटस्थापना
+551|Fulpati|फूलपाती
+552|Maha Ashtami|महाअष्टमी
+553|Dashain holiday|दशैं बिदा
+554|Maha Navami|महानवमी
+555|Vijaya Dashami|विजया दशमी
+556|Dashain Ekadashi|पापाङ्कुशा एकादशी
+557|Dashain holiday|दशैं बिदा
+559|Kojagrat Purnima|कोजाग्रत पूर्णिमा
+573|Laxmi Puja|लक्ष्मी पूजा
+574|Tihar holiday|तिहार बिदा
+575|Govardhan Puja|गोवर्धन पूजा
+576|Bhai Tika|भाइटीका
+577|Tihar holiday|तिहार बिदा
+580|Chhath Parva|छठ पर्व
+619|Udhauli Parva|उधौली पर्व
+620|Christmas|क्रिसमस
+625|Tamu Lhosar|तमु ल्होसार
+637|Prithvi Jayanti|पृथ्वी जयन्ती
+641|Maghe Sankranti|माघे संक्रान्ति
+676|Prajatantra Diwas|प्रजातन्त्र दिवस
+691|Maha Shivaratri|महाशिवरात्रि
+693|Women’s Day|नारी दिवस
+706|Holi (Hills)|होली (पहाड)
+707|Holi (Terai)|होली (तराई)
+730|Nepali New Year|नयाँ वर्ष
+731|Ram Navami|रामनवमी
+740|Loktantra Diwas|लोकतन्त्र दिवस
+747|Labour Day|मजदुर दिवस
+766|Buddha Jayanti|बुद्ध जयन्ती
+775|Ganatantra Diwas|गणतन्त्र दिवस
+855|Janai Purnima|जनै पूर्णिमा
+863|Krishna Janmashtami|कृष्ण जन्माष्टमी
+872|Hartalika Teej|हरितालिका तीज
+888|Sambidhan Diwas|संविधान दिवस
+900|Ghatasthapana|घटस्थापना
+905|Fulpati|फूलपाती
+906|Maha Ashtami|महाअष्टमी
+908|Maha Navami|महानवमी
+909|Vijaya Dashami|विजया दशमी
+910|Dashain Ekadashi|पापाङ्कुशा एकादशी
+914|Kojagrat Purnima|कोजाग्रत पूर्णिमा
+927|Kukur Tihar|कुकुर तिहार
+928|Laxmi Puja|लक्ष्मी पूजा
+929|Govardhan Puja|गोवर्धन पूजा
+930|Bhai Tika|भाइटीका
+934|Chhath Parva|छठ पर्व
+973|Udhauli Parva|उधौली पर्व
+985|Christmas|क्रिसमस
+990|Tamu Lhosar|तमु ल्होसार
+1002|Prithvi Jayanti|पृथ्वी जयन्ती
+1005|Maghe Sankranti|माघे संक्रान्ति
+1041|Prajatantra Diwas|प्रजातन्त्र दिवस
+1045|Maha Shivaratri|महाशिवरात्रि
+1059|Women’s Day|नारी दिवस
+1061|Holi (Hills)|होली (पहाड)
+1062|Holi (Terai)|होली (तराई)
+1086|Ram Navami|रामनवमी
+1095|Nepali New Year|नयाँ वर्ष
+1105|Loktantra Diwas|लोकतन्त्र दिवस
+1113|Labour Day|मजदुर दिवस
+1120|Buddha Jayanti|बुद्ध जयन्ती
+1140|Ganatantra Diwas|गणतन्त्र दिवस
+1209|Janai Purnima|जनै पूर्णिमा
+1217|Krishna Janmashtami|कृष्ण जन्माष्टमी
+1227|Hartalika Teej|हरितालिका तीज
+1253|Sambidhan Diwas|संविधान दिवस
+1254|Ghatasthapana|घटस्थापना
+1260|Fulpati|फूलपाती
+1261|Maha Ashtami|महाअष्टमी
+1262|Maha Navami|महानवमी
+1263|Vijaya Dashami|विजया दशमी
+1264|Dashain Ekadashi|पापाङ्कुशा एकादशी
+1268|Kojagrat Purnima|कोजाग्रत पूर्णिमा
+1281|Kukur Tihar|कुकुर तिहार
+1282|Laxmi Puja|लक्ष्मी पूजा
+1284|Govardhan Puja|गोवर्धन पूजा
+1288|Chhath Parva|छठ पर्व
+1328|Udhauli Parva|उधौली पर्व
+1351|Christmas|क्रिसमस
+1356|Tamu Lhosar|तमु ल्होसार
+1368|Prithvi Jayanti|पृथ्वी जयन्ती
+1371|Maghe Sankranti|माघे संक्रान्ति
+1399|Maha Shivaratri|महाशिवरात्रि
+1407|Prajatantra Diwas|प्रजातन्त्र दिवस
+1416|Holi (Hills)|होली (पहाड)
+1417|Holi (Terai)|होली (तराई)
+1424|Women’s Day|नारी दिवस
+1461|Nepali New Year|नयाँ वर्ष
+1470|Ram Navami|रामनवमी
+1471|Loktantra Diwas|लोकतन्त्र दिवस
+1478|Labour Day|मजदुर दिवस
+1504|Buddha Jayanti|बुद्ध जयन्ती
+1505|Ganatantra Diwas|गणतन्त्र दिवस
+1593|Janai Purnima|जनै पूर्णिमा
+1601|Krishna Janmashtami|कृष्ण जन्माष्टमी
+1611|Hartalika Teej|हरितालिका तीज
+1619|Sambidhan Diwas|संविधान दिवस
+1638|Ghatasthapana|घटस्थापना
+1644|Fulpati|फूलपाती
+1645|Maha Navami|महानवमी
+1646|Vijaya Dashami|विजया दशमी
+1647|Dashain Ekadashi|पापाङ्कुशा एकादशी
+1651|Kojagrat Purnima|कोजाग्रत पूर्णिमा
+1665|Kukur Tihar|कुकुर तिहार
+1666|Laxmi Puja|लक्ष्मी पूजा
+1668|Govardhan Puja|गोवर्धन पूजा
+1669|Bhai Tika|भाइटीका
+1672|Chhath Parva|छठ पर्व
+1711|Udhauli Parva|उधौली पर्व
+1716|Christmas|क्रिसमस
+1721|Tamu Lhosar|तमु ल्होसार
+1733|Prithvi Jayanti|पृथ्वी जयन्ती
+1736|Maghe Sankranti|माघे संक्रान्ति
+1772|Prajatantra Diwas|प्रजातन्त्र दिवस
+1783|Maha Shivaratri|महाशिवरात्रि
+1789|Women’s Day|नारी दिवस
+1800|Holi (Hills)|होली (पहाड)
+1801|Holi (Terai)|होली (तराई)
+1824|Ram Navami|रामनवमी
+1826|Nepali New Year|नयाँ वर्ष
+1836|Loktantra Diwas|लोकतन्त्र दिवस
+1843|Labour Day|मजदुर दिवस
+1859|Buddha Jayanti|बुद्ध जयन्ती
+1871|Ganatantra Diwas|गणतन्त्र दिवस
+1947|Janai Purnima|जनै पूर्णिमा
+1955|Krishna Janmashtami|कृष्ण जन्माष्टमी
+1965|Hartalika Teej|हरितालिका तीज
+1984|Sambidhan Diwas|संविधान दिवस
+1993|Ghatasthapana|घटस्थापना
+1998|Fulpati|फूलपाती
+1999|Maha Ashtami|महाअष्टमी
+2000|Maha Navami|महानवमी
+2001|Vijaya Dashami|विजया दशमी
+2002|Dashain Ekadashi|पापाङ्कुशा एकादशी
+2005|Kojagrat Purnima|कोजाग्रत पूर्णिमा
+2020|Kukur Tihar|कुकुर तिहार
+2021|Laxmi Puja|लक्ष्मी पूजा
+2022|Govardhan Puja|गोवर्धन पूजा
+2023|Bhai Tika|भाइटीका
+2026|Chhath Parva|छठ पर्व
+2065|Udhauli Parva|उधौली पर्व
+2081|Christmas|क्रिसमस
+2087|Tamu Lhosar|तमु ल्होसार
+2099|Prithvi Jayanti|पृथ्वी जयन्ती
+2102|Maghe Sankranti|माघे संक्रान्ति
+2138|Prajatantra Diwas|प्रजातन्त्र दिवस
+2154|Women’s Day|नारी दिवस
+2155|Holi (Terai)|होली (तराई)
+2178|Ram Navami|रामनवमी
+2192|Nepali New Year|नयाँ वर्ष
+2202|Loktantra Diwas|लोकतन्त्र दिवस
+2208|Labour Day|मजदुर दिवस
+2214|Buddha Jayanti|बुद्ध जयन्ती
+2236|Ganatantra Diwas|गणतन्त्र दिवस
+2302|Janai Purnima|जनै पूर्णिमा
+2309|Krishna Janmashtami|कृष्ण जन्माष्टमी
+2349|Sambidhan Diwas|संविधान दिवस
+2377|Ghatasthapana|घटस्थापना
+2382|Fulpati|फूलपाती
+2383|Maha Ashtami|महाअष्टमी
+2384|Maha Navami|महानवमी
+2385|Vijaya Dashami|विजया दशमी
+2386|Dashain Ekadashi|पापाङ्कुशा एकादशी
+2389|Kojagrat Purnima|कोजाग्रत पूर्णिमा
+2404|Kukur Tihar|कुकुर तिहार
+2405|Laxmi Puja|लक्ष्मी पूजा
+2406|Govardhan Puja|गोवर्धन पूजा
+2407|Bhai Tika|भाइटीका
+2410|Chhath Parva|छठ पर्व
+2446|Christmas|क्रिसमस
+2449|Udhauli Parva|उधौली पर्व
+2452|Tamu Lhosar|तमु ल्होसार
+2464|Prithvi Jayanti|पृथ्वी जयन्ती
+2467|Maghe Sankranti|माघे संक्रान्ति
+2503|Prajatantra Diwas|प्रजातन्त्र दिवस
+2520|Women’s Day|नारी दिवस
+2522|Maha Shivaratri|महाशिवरात्रि
+2538|Holi (Hills)|होली (पहाड)
+2539|Holi (Terai)|होली (तराई)
+2557|Nepali New Year|नयाँ वर्ष
+2562|Ram Navami|रामनवमी
+2567|Loktantra Diwas|लोकतन्त्र दिवस
+2574|Labour Day|मजदुर दिवस
+2598|Buddha Jayanti|बुद्ध जयन्ती
+2601|Ganatantra Diwas|गणतन्त्र दिवस
+2686|Janai Purnima|जनै पूर्णिमा
+2693|Krishna Janmashtami|कृष्ण जन्माष्टमी
+2704|Hartalika Teej|हरितालिका तीज
+2715|Sambidhan Diwas|संविधान दिवस
+2731|Ghatasthapana|घटस्थापना
+2737|Fulpati|फूलपाती
+2738|Maha Ashtami|महाअष्टमी
+2739|Maha Navami|महानवमी
+2740|Vijaya Dashami|विजया दशमी
+2741|Dashain Ekadashi|पापाङ्कुशा एकादशी
+2744|Kojagrat Purnima|कोजाग्रत पूर्णिमा
+2758|Kukur Tihar|कुकुर तिहार
+2759|Laxmi Puja|लक्ष्मी पूजा
+2761|Govardhan Puja|गोवर्धन पूजा
+2762|Bhai Tika|भाइटीका
+2765|Chhath Parva|छठ पर्व
+2803|Udhauli Parva|उधौली पर्व
+2812|Christmas|क्रिसमस
+2817|Tamu Lhosar|तमु ल्होसार
+2829|Prithvi Jayanti|पृथ्वी जयन्ती
+2832|Maghe Sankranti|माघे संक्रान्ति
+2868|Prajatantra Diwas|प्रजातन्त्र दिवस
+2877|Maha Shivaratri|महाशिवरात्रि
+2885|Women’s Day|नारी दिवस
+2892|Holi (Hills)|होली (पहाड)
+2893|Holi (Terai)|होली (तराई)
+2916|Ram Navami|रामनवमी
+2922|Nepali New Year|नयाँ वर्ष
+2932|Loktantra Diwas|लोकतन्त्र दिवस
+2939|Labour Day|मजदुर दिवस
+2952|Buddha Jayanti|बुद्ध जयन्ती
+2966|Ganatantra Diwas|गणतन्त्र दिवस
+3040|Janai Purnima|जनै पूर्णिमा
+3047|Krishna Janmashtami|कृष्ण जन्माष्टमी
+3058|Hartalika Teej|हरितालिका तीज
+3080|Sambidhan Diwas|संविधान दिवस
+3085|Ghatasthapana|घटस्थापना
+3092|Fulpati|फूलपाती
+3093|Maha Ashtami|महाअष्टमी
+3094|Maha Navami|महानवमी
+3095|Vijaya Dashami|विजया दशमी
+3096|Dashain Ekadashi|पापाङ्कुशा एकादशी
+3099|Kojagrat Purnima|कोजाग्रत पूर्णिमा
+3112|Kukur Tihar|कुकुर तिहार
+3113|Laxmi Puja|लक्ष्मी पूजा
+3115|Govardhan Puja|गोवर्धन पूजा
+3116|Bhai Tika|भाइटीका
+3120|Chhath Parva|छठ पर्व
+3158|Udhauli Parva|उधौली पर्व
+3177|Christmas|क्रिसमस
+3182|Tamu Lhosar|तमु ल्होसार
+3194|Prithvi Jayanti|पृथ्वी जयन्ती
+3197|Maghe Sankranti|माघे संक्रान्ति
+3231|Maha Shivaratri|महाशिवरात्रि
+3233|Prajatantra Diwas|प्रजातन्त्र दिवस
+3246|Holi (Hills)|होली (पहाड)
+3247|Holi (Terai)|होली (तराई)
+3250|Women’s Day|नारी दिवस
+3270|Ram Navami|रामनवमी
