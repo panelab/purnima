@@ -66,6 +66,9 @@ function wrap(name: string, fits: number): string[] {
   return lines
 }
 
+/** Days gone by, still readable: the date keeps 3:1 on the page. */
+export const PAST_FADE = 0.7
+
 const EMPTY: CellDeco = { names: [], month: [], dots: [], mark: false, moon: '' }
 
 export function decorate(c: Cell, p: CellPrefs, lang: Lang, t: Theme, mark: boolean): CellDeco {
@@ -81,7 +84,7 @@ export function decorate(c: Cell, p: CellPrefs, lang: Lang, t: Theme, mark: bool
     names.push({ text: lang === 'ne' ? f.ne : f.en, color, icon: festivalIcon(f), tithi: false, dot: style === 'dot' })
   }
   if (p.tithi !== 'none' && (!p.tithiKeyOnly || KEY_TITHIS.has(c.tithi))) {
-    names.push({ text: tithiName(c.tithi, lang === 'ne'), color: t.muted, icon: 'moon', tithi: true, dot: p.tithi === 'dot' })
+    names.push({ text: tithiName(c.tithi, lang === 'ne'), color: t.secondary, icon: 'moon', tithi: true, dot: p.tithi === 'dot' })
     // Purnima and Aunsi already show as their moon.
     if (p.tithi === 'dot' && !KEY_TITHIS.has(c.tithi)) dots.push(t.muted)
   }
@@ -222,7 +225,10 @@ export const DayCell = memo(function DayCell({
   const named = month && deco.month.some((n) => !n.tithi)
   const room = height - HAIR - z.top - z.bottom - (z.numLine + (other ? z.subLine : 0)) * k
   const iconRow = !named && (icon !== undefined || deco.dots.length > 0)
-  const printed = month ? layMonth(deco.month, Math.max(1, Math.min(iconRow ? 1 : 2, Math.floor(room / (MONTH_NAME.line * k) + 0.01))), (width - 2) / (MONTH_NAME.size * k * 0.56)) : []
+  // A tithi alone keeps one line under every date, whole, so a week of them reads straight across.
+  const fits = (width - 2) / (MONTH_NAME.size * k * 0.56)
+  const tithi = month && !named ? deco.month[0] : undefined
+  const printed = month && tithi === undefined ? layMonth(deco.month, Math.max(1, Math.min(iconRow ? 1 : 2, Math.floor(room / (MONTH_NAME.line * k) + 0.01))), fits) : []
   const unprinted = named ? deco.month.length - 2 : 0
   const moonlight = MOONLIGHT[t.dark ? 'dark' : 'light']
   const moonSize = 7 + zoom
@@ -249,7 +255,7 @@ export const DayCell = memo(function DayCell({
       <View layout={{ height: HAIR }} style={{ background: t.separator }} />
       <View
         layout={{ flex: 1, paddingTop: z.top, paddingHorizontal: z.side, overflow: 'hidden', alignItems: month ? 'center' : undefined }}
-        style={{ opacity: !cell.inMonth ? 0.4 : past && !selected ? 0.5 : 1 }}
+        style={{ opacity: !cell.inMonth ? 0.4 : past && !selected ? PAST_FADE : 1 }}
       >
         {month ? (
           <>
@@ -258,7 +264,10 @@ export const DayCell = memo(function DayCell({
             )}
             {date}
             {otherDate}
-            {(iconRow || printed.length === 0) && <View layout={{ height: (printed.length > 0 ? 16 : z.nameLine) * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+            {tithi !== undefined && (
+              <T size={size(MONTH_NAME.size * Math.max(0.7, Math.min(1, (0.9 * fits) / nameWidth(tithi.text))))} lineHeight={line(MONTH_NAME.line)} color={tithi.color} numberOfLines={1} ellipsizeMode="tail" textAlign="center" layout={{ alignSelf: 'stretch' }}>{tithi.text}</T>
+            )}
+            {(iconRow || printed.length === 0) && <View layout={{ height: (printed.length > 0 || tithi !== undefined ? 16 : z.nameLine) * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
               {icon !== undefined
                 ? <IconScaleContext.Provider value={1}><Icon name={icon.icon} size={15 * k} color={icon.color} /></IconScaleContext.Provider>
                 : deco.dots.map((c, i) => <View key={i} layout={{ width: 5, height: 5 }} style={{ background: c, cornerRadius: 2.5 }} />)}
@@ -287,7 +296,7 @@ export const DayCell = memo(function DayCell({
             </View>
             <View layout={{ height: NAMES_TOP }} />
             {shown.map(({ name, lines }, i) => (
-              <T key={i} size={size(z.name)} lineHeight={line(z.nameLine)} color={name.tithi ? t.muted : name.color} numberOfLines={lines.length} ellipsizeMode="tail" layout={{ alignSelf: 'stretch', paddingRight: 0 }}>
+              <T key={i} size={size(z.name)} lineHeight={line(z.nameLine)} color={name.color} numberOfLines={lines.length} ellipsizeMode="tail" layout={{ alignSelf: 'stretch', paddingRight: 0 }}>
                 {lines.join('\n')}
               </T>
             ))}

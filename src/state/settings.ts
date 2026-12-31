@@ -32,10 +32,10 @@ export interface CellPrefs {
  * Cleaner than the old grid: a festival or holiday is what people look for, so it keeps its name.
  * Organisation events often run for weeks (a winter break) and printed the same truncated word
  * across whole rows, so they become a dot in the organisation's colour; the red number already
- * says it is a day off. Tithis name only Purnima and Aunsi, the two most people plan around.
+ * says it is a day off. Every day has its tithi under the date, as on a printed patro.
  */
 export const DEFAULT_CELLS: CellPrefs = {
-  other: true, festivals: 'text', orgs: 'dot', tithi: 'text', tithiKeyOnly: true, dots: true, names: false,
+  other: true, festivals: 'text', orgs: 'dot', tithi: 'text', tithiKeyOnly: false, dots: true, names: false,
 }
 
 export type CalView = 'grid' | 'timeline' | 'lunar' | 'day' | 'minimal'
@@ -145,6 +145,14 @@ function load(): Settings {
     if (settingsStore.getBoolean('satSun') !== true) {
       if (stored.weekend?.length === 1 && stored.weekend[0] === 6) stored.weekend = [0, 6]
       settingsStore.set('satSun', true)
+      settingsStore.set('v1', JSON.stringify({ ...DEFAULTS, ...stored }))
+    }
+    // Every date prints its tithi now. Installs still on the old Purnima and Aunsi default move over
+    // once; a grid someone set up themselves is kept.
+    if (settingsStore.getBoolean('allTithi') !== true) {
+      const c = stored.cells
+      if (c !== undefined && JSON.stringify({ ...DEFAULT_CELLS, ...c }) === JSON.stringify({ ...DEFAULT_CELLS, tithiKeyOnly: true })) stored.cells = DEFAULT_CELLS
+      settingsStore.set('allTithi', true)
       settingsStore.set('v1', JSON.stringify({ ...DEFAULTS, ...stored }))
     }
     // The old separate "open on Today" choice became the Day mode.

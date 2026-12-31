@@ -16,6 +16,7 @@ import { useSettings } from '../state/settings'
 import { orgProfile } from '../state/sync'
 import { clearDaysWithUndo, markIdOf, type MarkRun } from '../state/marks'
 import { IconButton, Separator } from './components'
+import { PAST_FADE } from './DayCell'
 import { EventMark } from './EventMark'
 import type { IconName } from './Icon'
 import { MarkGlyph } from './Marks'
@@ -152,7 +153,7 @@ export function MonthDays({ items, lang, primary, onPick, onAdd }: {
           <View key={day}>
             {i > 0 && <Separator inset={64} />}
             <Pressable onPress={() => onPick(day)} onLongPress={onAdd !== undefined ? () => onAdd(day) : undefined} pressScale={0.98}
-              layout={{ flexDirection: 'row', gap: 16, paddingVertical: 14 }} style={{ opacity: fadePast && n < 0 ? 0.55 : 1 }}>
+              layout={{ flexDirection: 'row', gap: 16, paddingVertical: 14 }} style={{ opacity: fadePast && n < 0 ? PAST_FADE : 1 }}>
               <View layout={{ width: 48, alignItems: 'center' }}>
                 <View layout={{ width: 44, height: 36, alignItems: 'center', justifyContent: 'center' }} style={{ background: n === 0 ? t.primary : undefined, cornerRadius: 18 }}>
                   <T size={24} weight="bold" maxScale={1.15} color={n === 0 ? t.onPrimary : red ? t.holiday : t.foreground} numberOfLines={1}>{digits(num, lang)}</T>
@@ -212,7 +213,7 @@ export function MyDays({ runs, lang, primary, onPick, onAdd }: {
             {i > 0 && <Separator inset={64} />}
             <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Pressable onPress={() => onPick(first)} onLongPress={() => onAdd(first)} pressScale={0.98}
-              layout={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 }} style={{ opacity: fadePast && n < 0 ? 0.55 : 1 }}>
+              layout={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 }} style={{ opacity: fadePast && n < 0 ? PAST_FADE : 1 }}>
               <View layout={{ width: 48, alignItems: 'center' }}>
                 <View layout={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }} style={{ background: mark.color, cornerRadius: 20 }}>
                   <MarkGlyph mark={mark} lang={lang} color="#ffffff" />
