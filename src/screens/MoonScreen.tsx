@@ -128,7 +128,7 @@ export function MoonScreen() {
             estimatedItemSize={64} contentPadding={{ left: 12, right: 12 }} showsHorizontalScrollIndicator={false} layout={{ flex: 0, height: 86 }} />
 
           <View layout={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 16 }}>
-            <Chip compact icon="moon-stars" label={tr('saver', lang)} onPress={startMoonSaver} />
+            <Chip compact icon="moon-stars" label={tr('saverStart', lang)} onPress={startMoonSaver} />
             <Chip compact icon="sparkles" label={tr('moonQuick', lang)} onPress={openQuick} />
             <Chip compact active={past} icon="clock" label={tr('moonEarlierShow', lang)} onPress={() => { haptic('selection'); setPast(!past) }} />
           </View>

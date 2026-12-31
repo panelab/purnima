@@ -38,6 +38,7 @@ import { askLocation, setWeatherEnabled, useWeather } from '../state/weather'
 import { moonNow, openSaverSettings, startMoonSaver } from '../state/moonSaver'
 import { useWindow } from '../ui/window'
 import { appVersion, checkForUpdateNow } from '../state/appUpdate'
+import { once } from '../lib/once'
 import { Platform } from 'nitro-ui-core'
 
 
@@ -564,6 +565,7 @@ function TextSection({ lang }: { lang: Lang }) {
 
 /** The moon screensaver: start it, choose how it turns and what it says, and hand it to Android. */
 function SaverPage({ lang }: { lang: Lang }) {
+  const nav = useNavigation<RootNav>()
   const s = useSettings()
   const tithi = useMemo(moonNow, [])
   return (
@@ -573,6 +575,9 @@ function SaverPage({ lang }: { lang: Lang }) {
         <T color="#d6d8e2" textAlign="center">{tr('saverHint', lang)}</T>
       </View>
       <Button icon="moon-stars" label={tr('saverStart', lang)} onPress={startMoonSaver} />
+      <Section>
+        <Row label={tr('viewToday', lang)} description={tr('viewTodayHint', lang)} chevron onPress={() => once(() => nav.push('Today'))} />
+      </Section>
       <Section title={tr('saverTurn', lang)}>
         <View layout={{ padding: 8 }}>
           <Segmented options={[{ value: 'auto', label: tr('saverAuto', lang) }, { value: 'portrait', label: tr('saverPortrait', lang) }, { value: 'landscape', label: tr('saverLandscape', lang) }] as const}
