@@ -19,7 +19,7 @@ import { EventPill, RoutineSection, WorkDayButton } from '../ui/CalendarBits'
 import { Celebration } from '../ui/Celebration'
 import { moodFor } from '../lib/season'
 import { occasionOn } from '../lib/occasions'
-import { playEffect } from '../ui/Effects'
+import { OccasionButton } from '../ui/OccasionButton'
 import { haptic } from '../ui/feedback'
 import { Icon } from '../ui/Icon'
 import { SPRING, project, heading } from '../ui/motion'
@@ -87,8 +87,8 @@ export function TodayView({
   const mood = useMemo(() => moodFor(day, festivals), [day, festivals])
   const [play, setPlay] = useState(0)
   useEffect(() => {
-    // An occasion with a full-screen effect plays from Home; the card's own drift is for the rest.
-    if (occasion?.effect !== undefined) return
+    // An occasion has its own button and full-screen effect; the card's own drift is for the rest.
+    if (occasion !== undefined) return
     if (!celebrate || mood === undefined || !FESTIVE_IDS.has(mood.id) || played.has(`${day}:${mood.id}`)) return
     played.add(`${day}:${mood.id}`)
     setPlay((n) => n + 1)
@@ -183,11 +183,8 @@ export function TodayView({
                 {festivals.map((f) => <EventPill key={f.id ?? f.en} f={f} lang={lang} />)}
                 {status !== 'normal' && <View layout={{ marginTop: 14 }}><WorkDayButton day={day} status={status} lang={lang} /></View>}
               </View>
-              {occasion?.effect !== undefined ? (
-                <Pressable onPress={() => { if (celebrate) playEffect(occasion, lang) }} haptic="light" pressScale={0.85}
-                  layout={{ position: 'absolute', top: 6, right: 6, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={occasion.icon} size={24} color={occasion.color} />
-                </Pressable>
+              {occasion !== undefined && celebrate ? (
+                <View layout={{ position: 'absolute', top: 6, right: 6 }}><OccasionButton occasion={occasion} lang={lang} /></View>
               ) : mood !== undefined && (
                 <>
                   <Celebration icon={mood.icon} color={mood.color} play={play} />

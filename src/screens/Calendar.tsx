@@ -8,7 +8,7 @@ import { dayToAd, dayToBs, dayToMs, todayDay } from '../lib/bs'
 import type { Festival } from '../lib/festivals'
 import { eventsOn } from '../lib/remote'
 import { adLabel, bsLabel, formatTime, otherRangeLabel, weekdayName } from '../lib/format'
-import { AD_MONTHS, BS_MONTHS, WEEKDAYS_SHORT, digits, tr, type Lang } from '../lib/i18n'
+import { AD_MONTHS, AD_MONTHS_SHORT, BS_MONTHS, WEEKDAYS_SHORT, digits, tr, type Lang } from '../lib/i18n'
 import { addMonths, inRange, monthModel, monthOf, type MonthModel, type MonthRef } from '../lib/month'
 import { agenda } from '../state/agenda'
 import { hasJump, takeJump, useJumpVersion } from '../state/jump'
@@ -44,6 +44,8 @@ import { openDayActions } from '../ui/DayActions'
 import { DaySky } from '../ui/DaySky'
 import { openDateConverter } from '../ui/DateConverter'
 import { ViewButton } from '../ui/ViewSwitch'
+import { OccasionButton } from '../ui/OccasionButton'
+import { useShownOccasion } from '../state/occasion'
 import { MonthDays, monthHighlights } from '../ui/MonthGlance'
 import { useToday } from '../state/today'
 
@@ -126,7 +128,7 @@ const TABLET = 600
 function MonthScreen() {
   const t = useTheme()
   const nav = useNavigation<RootNav>()
-  const { lang, primary, calView, cells: cellPrefs, timeline: timelinePrefs, showRoutines, fadePast } = useSettings()
+  const { lang, primary, calView, cells: cellPrefs, timeline: timelinePrefs, showRoutines, fadePast, celebrate } = useSettings()
   const week = useWeek()
   const today = useToday()
   const [ref, setRef] = useState<MonthRef>(() => monthOf(todayDay(), primary))
@@ -410,7 +412,10 @@ function MonthScreen() {
     return p
   }, [])
 
-  const months = primary === 'bs' ? BS_MONTHS[lang] : AD_MONTHS[lang]
+  // The occasion's button takes a third place in the header, where a long English month would meet it on a narrow phone.
+  const occasion = useShownOccasion()
+  const festive = celebrate ? occasion : undefined
+  const months = primary === 'bs' ? BS_MONTHS[lang] : festive !== undefined && lang === 'en' && win.w < 400 ? AD_MONTHS_SHORT : AD_MONTHS[lang]
   const title = `${months[ref.m - 1]} ${digits(ref.y, lang)}`
   const yearBs = dayToBs(model.last)?.y
   const status = yearBs === undefined || yearBs > 2083 ? (lang === 'ne' ? 'अनुमानित' : 'Projected')
@@ -542,6 +547,7 @@ function MonthScreen() {
       titleGestures={titlePan}
       actions={
         <>
+          {festive !== undefined && <OccasionButton occasion={festive} lang={lang} />}
           <IconButton icon="search" size={44} onPress={() => once(() => nav.push('Search'))} />
           <ViewButton view={calView} lang={lang} />
         </>

@@ -155,7 +155,7 @@ export function ToastHost({ bottom }: { bottom: number }) {
         }}
       >
         <Icon name={k.icon} size={20} color={tint} />
-        <T size="footnote" weight="semibold" color="#fafafa" numberOfLines={1} layout={{ flexShrink: 1, paddingVertical: 10 }}>{toast.text}</T>
+        <T size="footnote" weight="semibold" color="#fafafa" numberOfLines={2} layout={{ flexShrink: 1, paddingVertical: 10 }}>{toast.text}</T>
         {toast.action !== undefined && (
           <Pressable
             onPress={() => { haptic('light'); toast.action!.run(); leave(0, 24, 0.16) }}

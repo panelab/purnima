@@ -363,7 +363,7 @@ const STRINGS = {
   viewMinimalHint: { en: 'The day, a bare month and what comes next', ne: 'दिन, सादा महिना र आउँदा कार्यक्रम' },
   viewDay: { en: 'Day', ne: 'दिन' },
   celebrate: { en: 'Celebrations', ne: 'चाडपर्वको रमाइलो' },
-  celebrateHint: { en: 'Snow in winter, lamps in Tihar: a short drift on the Day card when you tap its corner icon.', ne: 'जाडोमा हिउँ, तिहारमा दियो: दिनको कार्डको कुनाको आइकन थिच्दा छोटो दृश्य।' },
+  celebrateHint: { en: 'On a festival its icon sits at the top of the calendar. Tap it for fireworks, lamps or snow.', ne: 'चाडपर्वमा पात्रोको माथि त्यसको आइकन देखिन्छ। आतिशबाजी, दियो वा हिउँका लागि थिच्नुहोस्।' },
   dayBadge: { en: 'Today in the status bar', ne: 'स्टाटस बारमा आजको गते' },
   dayBadgeHint: { en: "Shows today's Nepali date as a small number next to the clock. It updates at midnight by itself.", ne: 'घडीको छेउमा आजको नेपाली गते सानो अङ्कमा देखिन्छ। मध्यरातमा आफैं बदलिन्छ।' },
   timelineLook: { en: 'Timeline', ne: 'टाइमलाइन' },
