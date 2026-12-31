@@ -4771,6 +4771,24 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/year" />
     </receiver>
+    <receiver android:name=".NepaliMonthWidget" android:label="नेपाली पात्रो · Nepali month" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="android.intent.action.DATE_CHANGED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/nepali_month" />
+    </receiver>
+    <receiver android:name=".EnglishMonthWidget" android:label="English month" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="android.intent.action.DATE_CHANGED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/english_month" />
+    </receiver>
     <service android:name=".CharcoalWallpaper" android:label="Purnima · Charcoal"
         android:permission="android.permission.BIND_WALLPAPER" android:exported="true">
       <intent-filter><action android:name="android.service.wallpaper.WallpaperService" /></intent-filter>

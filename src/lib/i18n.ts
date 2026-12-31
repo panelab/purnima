@@ -220,10 +220,10 @@ const STRINGS = {
   language: { en: 'Language', ne: 'भाषा' },
   appIcon: { en: 'App icon', ne: 'एप आइकन' },
   iconFailed: { en: 'Could not change the app icon.', ne: 'एप आइकन परिवर्तन गर्न सकिएन।' },
-  yearWidget: { en: 'Today widget', ne: 'आजको विजेट' },
+  yearWidget: { en: 'Home screen widgets', ne: 'होम स्क्रिन विजेट' },
   yearWidgetHelp: {
-    en: 'Touch and hold the Home Screen, open the widget picker and search for Purnima. Add Nepali and English separately, or choose Today for both dates together.',
-    ne: 'होम स्क्रिन थिचिराखेर विजेट सूचीमा Purnima खोज्नुहोस्। नेपाली र अङ्ग्रेजी विजेट छुट्टाछुट्टै थप्नुहोस् वा दुवै मिति सँगै हेर्न Today छान्नुहोस्।',
+    en: 'Touch and hold the Home Screen, open the widget picker and search for Purnima. Nepali month and English month show the whole calendar. Nepali, English and Today show only the date.',
+    ne: 'होम स्क्रिन थिचिराखेर विजेट सूचीमा Purnima खोज्नुहोस्। नेपाली पात्रो र English month मा पूरा महिना देखिन्छ। नेपाली, English र Today मा मिति मात्र देखिन्छ।',
   },
   yearWallpaper: { en: 'Year wallpapers', ne: 'वार्षिक वालपेपर' },
   setWallpaper: { en: 'Set live wallpaper', ne: 'लाइभ वालपेपर राख्नुहोस्' },
