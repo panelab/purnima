@@ -269,7 +269,6 @@ const STRINGS = {
   more: { en: 'Customise and more', ne: 'अनुकूलन र थप' },
   customizeGrid: { en: 'Customise the grid', ne: 'ग्रिड अनुकूलन' },
   customizeTimeline: { en: 'Customise the timeline', ne: 'टाइमलाइन अनुकूलन' },
-  moreViews: { en: 'More views', ne: 'थप दृश्य' },
   markDays: { en: 'Mark days', ne: 'दिनमा चिन्ह लगाउनुहोस्' },
   markMore: { en: 'Mark more days', ne: 'अरू दिनमा पनि चिन्ह' },
   markAs: { en: 'Mark this day', ne: 'यो दिनमा चिन्ह' },
