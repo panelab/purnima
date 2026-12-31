@@ -6,23 +6,25 @@
 
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AnimationCurve, View, type ViewRef } from 'nitro-ui-renderer'
-import type { Effect, Occasion } from '../lib/occasions'
+import { effectOf, type Effect, type Occasion } from '../lib/occasions'
 import type { Lang } from '../lib/i18n'
 import { Signal, settingsStore } from '../state/storage'
 import { haptic } from './feedback'
 import { Icon, type IconName } from './Icon'
 import { Pressable } from './Pressable'
 import { T } from './T'
+import { inkOn } from '../lib/contrast'
+import { showToast } from './toast'
 
-let current: { readonly id: number; readonly occasion: Occasion; readonly lang: Lang } | null = null
+let current: { readonly id: number; readonly occasion: Occasion; readonly lang: Lang; /** Starts with the gift: the easter egg. */ readonly surprise: boolean } | null = null
 let seq = 0
 let overlays = 0
 const signal = new Signal()
 
 /*
  * Rarity. The launch effect plays at most once a day per occasion, not on every open, and the gift
- * box waits at the end only the first time in a year an occasion plays. A tap on the Day card's
- * corner icon still replays the effect, without the gift.
+ * box waits at the end only the first time in a year an occasion plays. The occasion's button
+ * (OccasionButton) replays the effect, and five quick taps on it bring the gift back.
  */
 const year = () => new Date().getFullYear()
 const dayStamp = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() }
@@ -52,8 +54,13 @@ function claimGift(occasion: Occasion): boolean {
 
 /** Plays the occasion's effect over the topmost effect host. */
 export function playEffect(occasion: Occasion, lang: Lang) {
-  if (occasion.effect === undefined) return
-  current = { id: ++seq, occasion, lang }
+  current = { id: ++seq, occasion, lang, surprise: false }
+  signal.emit()
+}
+
+/** Drops the gift in at once, whatever is playing. */
+export function openSurprise(occasion: Occasion, lang: Lang) {
+  current = { id: ++seq, occasion, lang, surprise: true }
   signal.emit()
 }
 
@@ -73,12 +80,12 @@ export function EffectHost({ overlay = false }: { overlay?: boolean }) {
   }, [overlay])
   const run = useSyncExternalStore(signal.subscribe, read)
   const covered = useSyncExternalStore(signal.subscribe, readOverlays) > 0 && !overlay
-  if (run === null || covered || run.occasion.effect === undefined) return null
-  return <EffectLayer key={run.id} effect={run.occasion.effect} occasion={run.occasion} lang={run.lang} />
+  if (run === null || covered) return null
+  return <EffectLayer key={run.id} effect={effectOf(run.occasion)} occasion={run.occasion} lang={run.lang} surprise={run.surprise} />
 }
 
 interface Particle {
-  readonly icon: IconName | 'kite' | 'dot'
+  readonly icon: IconName | 'kite' | 'dot' | 'spark'
   readonly color: string
   readonly size: number
   readonly x: number
@@ -89,6 +96,8 @@ interface Particle {
   readonly delay: number
   readonly dur: number
   readonly fade: boolean
+  /** Degrees it already leans at the start: a spark points where it flies. */
+  readonly lean?: number
 }
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a)
@@ -123,6 +132,24 @@ function particles(e: Effect, w: number, h: number): Particle[] {
         }
       }
       break
+    case 'fireworks':
+      // Shells climb from the bottom and open into a ring of sparks, each one a streak that falls a little as it fades.
+      for (let b = 0; b < SHELLS; b++) {
+        const cx = w * (0.2 + 0.6 * ((b * 0.62) % 1)) + rnd(-20, 20)
+        const cy = h * rnd(0.16, 0.42)
+        const color = e.colors[b % e.colors.length]!
+        const at = b * 0.7
+        out.push({ icon: 'spark', color, size: 22, x: cx, y: h, dx: 0, dy: cy - h, spin: 0, lean: 0, delay: at, dur: CLIMB, fade: true })
+        const reach = Math.min(w, h) * rnd(0.26, 0.36)
+        for (let i = 0; i < SPARKS; i++) {
+          const a = (i / SPARKS) * Math.PI * 2
+          // Every other spark stays closer in, so the flower has two rings.
+          const r = reach * (i % 2 === 0 ? 1 : 0.6)
+          const lean = (a * 180) / Math.PI + 90
+          out.push({ icon: 'spark', color, size: i % 2 === 0 ? 16 : 10, x: cx, y: cy, dx: Math.cos(a) * r, dy: Math.sin(a) * r + 26, spin: lean, lean, delay: at + CLIMB * 0.85, dur: 1.3, fade: true })
+        }
+      }
+      break
     case 'drift':
       for (let i = 0; i < 12; i++) {
         const ltr = Math.random() < 0.5
@@ -138,6 +165,11 @@ function particles(e: Effect, w: number, h: number): Particle[] {
   return out
 }
 
+const SHELLS = 5
+const SPARKS = 16
+/** Seconds a shell takes to climb. */
+const CLIMB = 0.6
+
 /** A diamond kite with a short tail, drawn from views. */
 function Kite({ color, size }: { color: string; size: number }) {
   return (
@@ -148,40 +180,55 @@ function Kite({ color, size }: { color: string; size: number }) {
   )
 }
 
-function EffectLayer({ effect, occasion, lang }: { effect: Effect; occasion: Occasion; lang: Lang }) {
+function EffectLayer({ effect, occasion, lang, surprise }: { effect: Effect; occasion: Occasion; lang: Lang; surprise: boolean }) {
   const root = useRef<ViewRef>(null)
   const refs = useRef<(ViewRef | null)[]>([])
   const [list, setList] = useState<Particle[] | null>(null)
-  const [gift, setGift] = useState(false)
+  const [gift, setGift] = useState(surprise)
+  const box = useRef<ViewRef>(null)
   const [done, setDone] = useState(false)
   const opened = useRef(false)
   // Decided once per run: a gift only the first time this year.
-  const [withGift] = useState(() => effect.gift === true && claimGift(occasion))
+  const [withGift] = useState(() => !surprise && effect.gift === true && claimGift(occasion))
 
   // Measure once, then lay the particles out for this screen.
   useLayoutEffect(() => {
+    if (surprise) return
     const f = root.current?.getFrame()
     const w = f !== undefined && f.width > 0 ? f.width : 400
     const h = f !== undefined && f.height > 0 ? f.height : 860
     setList(particles(effect, w, h))
-  }, [effect])
+  }, [effect, surprise])
 
   useLayoutEffect(() => {
     if (list === null) return
     const timers: ReturnType<typeof setTimeout>[] = []
-    refs.current.forEach((v, i) => {
-      const p = list[i]
-      if (v === null || p === undefined) return
+    // Particles that leave together share one timer: a shell's sparks open in the same frame.
+    const waves = new Map<number, number[]>()
+    list.forEach((p, i) => {
+      const v = refs.current[i]
+      if (v == null) return
       v.opacity = 0
-      timers.push(setTimeout(() => {
-        v.opacity = 0.95
-        v.animate(p.dur, effect.kind === 'fall' ? AnimationCurve.Linear : AnimationCurve.EaseOut, () => {
-          v.setTranslation(p.dx, p.dy, 0)
-          v.setRotation(p.spin)
-          if (p.fade) v.opacity = 0
-        }).startAnimation()
-      }, p.delay * 1000))
+      if (p.lean !== undefined) v.setRotation(p.lean)
+      const wave = waves.get(p.delay)
+      if (wave === undefined) waves.set(p.delay, [i])
+      else wave.push(i)
     })
+    for (const [delay, wave] of waves) {
+      timers.push(setTimeout(() => {
+        for (const i of wave) {
+          const v = refs.current[i]
+          const p = list[i]!
+          if (v == null) continue
+          v.opacity = 0.95
+          v.animate(p.dur, effect.kind === 'fall' ? AnimationCurve.Linear : AnimationCurve.EaseOut, () => {
+            v.setTranslation(p.dx, p.dy, 0)
+            v.setRotation(p.spin)
+            if (p.fade) v.opacity = 0
+          }).startAnimation()
+        }
+      }, delay * 1000))
+    }
     const end = Math.max(...list.map((p) => p.delay + p.dur)) * 1000 + 200
     timers.push(setTimeout(() => (withGift && !opened.current ? setGift(true) : setDone(true)), end))
     return () => timers.forEach(clearTimeout)
@@ -190,6 +237,12 @@ function EffectLayer({ effect, occasion, lang }: { effect: Effect; occasion: Occ
   // The gift waits ten seconds, then the layer goes.
   useLayoutEffect(() => {
     if (!gift) return
+    const b = box.current
+    if (b !== null) {
+      b.opacity = 0
+      b.setTranslation(0, -160, 0)
+      b.animateSpring(0.7, 0.55, () => { b.opacity = 1; b.setTranslation(0, 0, 0) }).startAnimation()
+    }
     const t = setTimeout(() => setDone(true), 10000)
     return () => clearTimeout(t)
   }, [gift])
@@ -201,25 +254,27 @@ function EffectLayer({ effect, occasion, lang }: { effect: Effect; occasion: Occ
         <View key={i} ref={(r) => { refs.current[i] = r }} isUserInteractionEnabled={false}
           layout={{ position: 'absolute', left: p.x - p.size / 2, top: p.y - p.size / 2 }}>
           {p.icon === 'kite' ? <Kite color={p.color} size={p.size} />
+            : p.icon === 'spark' ? <View layout={{ width: 3, height: p.size, marginLeft: p.size / 2 - 1.5 }} style={{ background: p.color, cornerRadius: 1.5 }} />
             : p.icon === 'dot' ? <View layout={{ width: p.size, height: p.size }} style={{ background: p.color, cornerRadius: p.size / 2 }} />
             : <Icon name={p.icon} size={p.size} color={p.color} />}
         </View>
       ))}
       {gift && (
-        <View layout={{ position: 'absolute', bottom: 120, alignSelf: 'center', alignItems: 'center', gap: 8 }}>
+        <View ref={box} layout={{ position: 'absolute', bottom: 120, alignSelf: 'center', alignItems: 'center', gap: 8 }}>
           <Pressable
             onPress={() => {
               haptic('success')
               opened.current = true
               setGift(false)
               setDone(false)
-              setList(particles({ kind: 'burst', icons: ['star-fill', 'heart-fill', 'sparkles-fill'], colors: [occasion.color, '#facc15', '#f472b6', '#60a5fa', '#ffffff'] }, root.current?.getFrame().width || 400, root.current?.getFrame().height || 860))
+              showToast(occasion.greeting[lang])
+              setList(particles({ kind: 'fireworks', icons: [], colors: [occasion.color, ...effect.colors] }, root.current?.getFrame().width || 400, root.current?.getFrame().height || 860))
             }}
             pressScale={0.9}
             layout={{ width: 76, height: 76, alignItems: 'center', justifyContent: 'center' }}
-            style={{ background: occasion.color, cornerRadius: 24, boxShadow: [{ offsetX: 0, offsetY: 8, blurRadius: 22, color: '#00000055' }] }}
+            style={{ background: occasion.color, cornerRadius: 24 }}
           >
-            <Icon name="gift-fill" size={40} color="#ffffff" />
+            <Icon name="gift-fill" size={40} color={inkOn(occasion.color)} />
           </Pressable>
           <View layout={{ paddingHorizontal: 12, minHeight: 28, justifyContent: 'center' }} style={{ background: '#000000aa', cornerRadius: 14 }}>
             <T size="caption" weight="semibold" color="#ffffff">{lang === 'ne' ? 'उपहार खोल्नुहोस्' : 'Open your gift'}</T>

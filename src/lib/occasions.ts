@@ -14,7 +14,7 @@ type Text = { readonly en: string; readonly ne: string }
 /** primary, primaryText, primarySoft */
 type Accent = readonly [string, string, string]
 
-export type EffectKind = 'fall' | 'rise' | 'burst' | 'drift' | 'kites'
+export type EffectKind = 'fall' | 'rise' | 'burst' | 'drift' | 'kites' | 'fireworks'
 
 export interface Effect {
   readonly kind: EffectKind
@@ -91,7 +91,7 @@ export const OCCASIONS: readonly Occasion[] = [
     greeting: { en: 'Happy Nepali New Year! Naya barsha ko shubhakamana.', ne: 'नयाँ वर्षको हार्दिक शुभकामना!' },
     icon: 'sparkles', color: '#dc143c', from: 'nepali-new-year', to: 'nepali-new-year',
     light: ['#c8102e', '#b00e28', '#fbe7ea'], dark: ['#dc143c', '#ff7088', '#3a1119'],
-    effect: { kind: 'burst', icons: ['star-fill', 'sparkles-fill'], colors: ['#dc143c', '#2563eb', '#facc15', '#ffffff'], gift: true },
+    effect: { kind: 'fireworks', icons: [], colors: ['#dc143c', '#2563eb', '#e0a526'], gift: true },
   },
   {
     id: 'buddha-jayanti', nepali: true, name: { en: 'Buddha Jayanti', ne: 'बुद्ध जयन्ती' },
@@ -167,9 +167,9 @@ export const OCCASIONS: readonly Occasion[] = [
     id: 'new-year', nepali: false, name: { en: 'New Year', ne: 'नयाँ वर्ष (अंग्रेजी)' },
     greeting: { en: 'Happy New Year! Here is to a great year ahead.', ne: 'नयाँ अंग्रेजी वर्षको शुभकामना!' },
     icon: 'confetti', color: '#eab308', ad: [12, 31, 1, 1],
-    // A midnight sky by day, gold by night.
+    // A midnight sky by day, its gold fireworks by night.
     light: ['#312e81', '#312e81', '#e8e8f6'], dark: ['#f2c14e', '#f6d27a', '#2b2413'],
-    effect: { kind: 'burst', icons: ['star-fill', 'sparkles-fill', 'circle'], colors: ['#facc15', '#f472b6', '#60a5fa', '#34d399', '#ffffff'], gift: true },
+    effect: { kind: 'fireworks', icons: [], colors: ['#e0a526', '#f2c14e', '#d9527a', '#5b7fe0'], gift: true },
   },
   {
     id: 'valentines', nepali: false, name: { en: "Valentine's Day", ne: 'भ्यालेन्टाइन डे' },
@@ -198,6 +198,11 @@ const byId = new Map(OCCASIONS.map((o) => [o.id, o]))
 
 export function occasionById(id: string): Occasion | undefined {
   return byId.get(id)
+}
+
+/** The occasion's effect; one without its own gets its icon rising in its colours. */
+export function effectOf(o: Occasion): Effect {
+  return o.effect ?? { kind: 'rise', icons: [o.icon], colors: [o.color, o.dark[1]] }
 }
 
 /** Windows for one Gregorian year, as [first day, last day, occasion], bounded and invalidated with the BS table. */
