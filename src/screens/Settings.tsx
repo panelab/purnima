@@ -4,6 +4,7 @@ import { useContext, useMemo, type ReactNode } from 'react'
 import { MoonGlobe } from 'app-moonglobe'
 import { ScrollView, ScrollViewContent, TextInput, View } from 'nitro-ui-renderer'
 import { useNavigation } from 'nitro-ui-navigation'
+import { Linking } from 'nitro-links'
 import { DEFAULT_SERVER } from '../config'
 import { todayDay } from '../lib/bs'
 import { WEEKDAYS, WEEKDAYS_SHORT, digits, plural, tr, type Lang, type StringKey } from '../lib/i18n'
@@ -96,6 +97,9 @@ export function SettingsScreen() {
             <Separator inset={74} />
             {row('about', 'info-circle', tr('about', lang), <Value text={appVersion()} />)}
           </Section>
+          <Section>
+            {row(() => { Linking.openURL(SPONSOR_URL).catch(() => showToast(SPONSOR_URL.replace('https://', ''))) }, 'heart', tr('sponsor', lang), <Value text={tr('sponsorHint', lang)} />)}
+          </Section>
         </ScrollViewContent>
       </ScrollView>
     </Page>
@@ -141,6 +145,9 @@ function MorePage({ lang }: { lang: Lang }) {
     </>
   )
 }
+
+/** Where the sponsor row goes. */
+const SPONSOR_URL = 'https://buymemomo.com/broisnees'
 
 /** Settings rows show a bare monochrome icon; the tile keeps its width so labels and separators stay aligned. */
 const NO_TILE = '#00000000'

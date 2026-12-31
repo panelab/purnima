@@ -289,6 +289,8 @@ const STRINGS = {
   routineHint: { en: 'A tab for daily habits and a timetable. Hiding it keeps everything in it.', ne: 'दैनिक बानी र समयतालिकाको ट्याब। लुकाउँदा भित्रका कुरा मेटिँदैनन्।' },
   dayDetails: { en: 'Nakshatra, yoga and karana', ne: 'नक्षत्र, योग र करण' },
   about: { en: 'About', ne: 'बारेमा' },
+  sponsor: { en: 'Sponsor', ne: 'सहयोग' },
+  sponsorHint: { en: 'Buy me a momo', ne: 'मोमो खुवाउनुहोस्' },
   version: { en: 'Version', ne: 'संस्करण' },
   min: { en: 'min', ne: 'मिनेट' },
   hour: { en: 'hour', ne: 'घण्टा' },
