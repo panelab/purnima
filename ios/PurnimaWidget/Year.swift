@@ -18,7 +18,7 @@ private func nepaliDate(_ date: Date) -> (month: Int, day: Int, year: Int)? {
     guard let url = Bundle.main.url(forResource: "months", withExtension: "txt"),
           let data = try? String(contentsOf: url, encoding: .utf8) else { return nil }
     let lines = data.split(separator: "\n")
-    guard lines.count == 2, let epoch = Int(lines[0]) else { return nil }
+    guard lines.count >= 2, let epoch = Int(lines[0]) else { return nil }
     let local = date.timeIntervalSince1970 + Double(calendar.timeZone.secondsFromGMT(for: date))
     var day = Int(floor(local / 86400)) - epoch
     guard day >= 0 else { return nil }
@@ -172,11 +172,209 @@ struct PurnimaWidget: Widget {
     }
 }
 
+// MARK: - The whole month
+
+private let nepaliGregorianMonths = ["जनवरी", "फेब्रुअरी", "मार्च", "अप्रिल", "मे", "जुन", "जुलाई", "अगस्ट", "सेप्टेम्बर", "अक्टोबर", "नोभेम्बर", "डिसेम्बर"]
+private let gregorianMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+private let tithis = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"]
+private let nepaliTithis = ["प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पञ्चमी", "षष्ठी", "सप्तमी", "अष्टमी", "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी"]
+
+private func tithiName(_ tithi: Int, _ nepali: Bool) -> String {
+    if tithi == 14 { return nepali ? "पूर्णिमा" : "Purnima" }
+    if tithi == 29 { return nepali ? "औंसी" : "Aunsi" }
+    return (nepali ? nepaliTithis : tithis)[tithi % 15]
+}
+
+/// BS months, tithis and public holidays from months.txt (assets/widgetData.ts says what each line is).
+private struct MonthTable {
+    struct Span { let first: Int, length: Int, month: Int, year: Int }
+
+    let starts: [Int]
+    let tithiFrom: Int
+    let tithi: [UInt8]
+    let holidays: [Int: (en: String, ne: String)]
+
+    static let shared = MonthTable()
+
+    private init?() {
+        guard let url = Bundle.main.url(forResource: "months", withExtension: "txt"),
+              let data = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        let lines = data.split(separator: "\n")
+        guard lines.count >= 4, let epoch = Int(lines[0]), let from = Int(lines[2]) else { return nil }
+        var starts = [epoch]
+        for digit in lines[1] { starts.append(starts[starts.count - 1] + 29 + (digit.wholeNumberValue ?? 0)) }
+        self.starts = starts
+        tithiFrom = from
+        tithi = Array(lines[3].utf8)
+        var holidays: [Int: (en: String, ne: String)] = [:]
+        for line in lines.dropFirst(4) {
+            let parts = line.split(separator: "|")
+            if parts.count == 3, let day = Int(parts[0]) { holidays[from + day] = (String(parts[1]), String(parts[2])) }
+        }
+        self.holidays = holidays
+    }
+
+    func tithi(on day: Int) -> Int? {
+        let i = day - tithiFrom
+        guard tithi.indices.contains(i) else { return nil }
+        return Int(String(UnicodeScalar(tithi[i])), radix: 36)
+    }
+
+    func bikram(_ day: Int) -> Span? {
+        guard let i = starts.lastIndex(where: { $0 <= day }), i < starts.count - 1 else { return nil }
+        return Span(first: starts[i], length: starts[i + 1] - starts[i], month: i % 12, year: 1970 + i / 12)
+    }
+}
+
+private let utc: Calendar = {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "UTC")!
+    return c
+}()
+
+private func gregorian(_ day: Int) -> MonthTable.Span {
+    let date = Date(timeIntervalSince1970: Double(day) * 86400)
+    let parts = utc.dateComponents([.year, .month, .day], from: date)
+    return .init(first: day - parts.day! + 1, length: utc.range(of: .day, in: .month, for: date)!.count, month: parts.month! - 1, year: parts.year!)
+}
+
+struct MonthEntry: TimelineEntry {
+    struct Cell { let number: String, other: String, tithi: String, off: Bool, today: Bool }
+
+    let date: Date
+    let nepali: Bool
+    var title = ""
+    var other = ""
+    var foot = ""
+    /// Blank before the 1st and after the last day, in whole weeks.
+    var cells: [Cell?] = []
+
+    init(_ date: Date, nepali: Bool) {
+        self.date = date
+        self.nepali = nepali
+        let num = { (v: Int) in nepali ? digits(v) : String(v) }
+        let today = Int(floor((date.timeIntervalSince1970 + Double(calendar.timeZone.secondsFromGMT(for: date))) / 86400))
+        guard let table = MonthTable.shared, let bikram = table.bikram(today) else { return }
+        let month = nepali ? bikram : gregorian(today)
+        let last = month.first + month.length - 1
+        title = "\((nepali ? nepaliMonths : gregorianMonths)[month.month]) \(num(month.year))"
+        if let a = nepali ? gregorian(month.first) : table.bikram(month.first), let b = nepali ? gregorian(last) : table.bikram(last) {
+            let names = nepali ? nepaliGregorianMonths : months
+            other = "\(names[a.month])\(a.year == b.year ? "" : " " + num(a.year)) / \(names[b.month]) \(num(b.year))"
+        }
+        let lead = ((month.first + 4) % 7 + 7) % 7
+        cells = Array(repeating: nil, count: lead)
+        for day in month.first...last {
+            let far = nepali ? gregorian(day) : table.bikram(day)
+            cells.append(Cell(number: num(day - month.first + 1), other: far.map { num(day - $0.first + 1) } ?? "",
+                              tithi: table.tithi(on: day).map { tithiName($0, nepali) } ?? "",
+                              off: cells.count % 7 == 0 || cells.count % 7 == 6 || table.holidays[day] != nil, today: day == today))
+        }
+        while cells.count % 7 != 0 { cells.append(nil) }
+
+        var parts: [String] = []
+        if let t = table.tithi(on: today) {
+            let paksha = t == 14 || t == 29 ? "" : (t < 15 ? (nepali ? "शुक्ल " : "Shukla ") : (nepali ? "कृष्ण " : "Krishna "))
+            parts.append((nepali ? "आज " : "Today, ") + paksha + tithiName(t, nepali))
+        }
+        if let day = (today...last).first(where: { table.holidays[$0] != nil }), let h = table.holidays[day] {
+            parts.append((day == today ? "" : num(day - month.first + 1) + " ") + (nepali ? h.ne : h.en))
+        }
+        foot = parts.joined(separator: "  ·  ")
+    }
+}
+
+struct MonthDays: TimelineProvider {
+    let nepali: Bool
+    func placeholder(in context: Context) -> MonthEntry { MonthEntry(.now, nepali: nepali) }
+    func getSnapshot(in context: Context, completion: @escaping (MonthEntry) -> Void) { completion(MonthEntry(.now, nepali: nepali)) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<MonthEntry>) -> Void) {
+        let start = calendar.startOfDay(for: .now)
+        let days = (0..<8).map { MonthEntry(calendar.date(byAdding: .day, value: $0, to: start)!, nepali: nepali) }
+        completion(Timeline(entries: days, policy: .atEnd))
+    }
+}
+
+struct MonthView: View {
+    @Environment(\.colorScheme) private var scheme
+    let month: MonthEntry
+
+    private var red: Color { scheme == .dark ? Color(red: 1, green: 0.48, blue: 0.52) : Color(red: 0.78, green: 0.06, blue: 0.18) }
+    private var accent: Color { scheme == .dark ? Color(red: 0.23, green: 0.44, blue: 0.95) : Color(red: 0.11, green: 0.31, blue: 0.85) }
+    private var week: [String] {
+        month.nepali ? ["आइत", "सोम", "मंगल", "बुध", "बिहि", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    }
+
+    private func dayCell(_ cell: MonthEntry.Cell) -> some View {
+        VStack(spacing: 0) {
+            Text(cell.number).font(.system(size: 16, weight: .medium))
+                .foregroundStyle(cell.today ? .white : cell.off ? red : .primary)
+                .frame(width: 32, height: 22)
+                .background(cell.today ? accent : .clear, in: Capsule())
+            Text(cell.other).font(.system(size: 9)).foregroundStyle(.secondary)
+            Text(cell.tithi).font(.system(size: 9)).foregroundStyle(.secondary).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(month.title).font(.system(size: 18, weight: .semibold))
+                Text(month.other).font(.system(size: 12)).foregroundStyle(.secondary)
+            }
+            HStack(spacing: 0) {
+                ForEach(0..<7, id: \.self) { i in
+                    Text(week[i]).font(.system(size: 11)).foregroundStyle(i == 0 || i == 6 ? red : .secondary).frame(maxWidth: .infinity)
+                }
+            }
+            ForEach(0..<(month.cells.count / 7), id: \.self) { row in
+                HStack(spacing: 0) {
+                    ForEach(0..<7, id: \.self) { column in
+                        if let cell = month.cells[row * 7 + column] { dayCell(cell) } else { Color.clear }
+                    }
+                }
+            }
+            Text(month.foot).font(.system(size: 12)).foregroundStyle(.secondary)
+        }.lineLimit(1)
+    }
+
+    var body: some View {
+        if #available(iOS 17, *) {
+            content.containerBackground(for: .widget) { Color(uiColor: .systemBackground) }
+        } else {
+            content.padding(14).background(Color(uiColor: .systemBackground))
+        }
+    }
+}
+
+private func monthConfiguration(_ kind: String, nepali: Bool, _ title: String, _ summary: String) -> some WidgetConfiguration {
+    StaticConfiguration(kind: kind, provider: MonthDays(nepali: nepali)) { MonthView(month: $0) }
+        .configurationDisplayName(title)
+        .description(summary)
+        .supportedFamilies([.systemLarge])
+}
+
+struct NepaliMonthWidget: Widget {
+    var body: some WidgetConfiguration {
+        monthConfiguration("PurnimaNepaliMonth", nepali: true, "नेपाली पात्रो · Nepali month", "तिथि र बिदासहित पूरा महिना।")
+    }
+}
+
+struct EnglishMonthWidget: Widget {
+    var body: some WidgetConfiguration {
+        monthConfiguration("PurnimaEnglishMonth", nepali: false, "English month", "The whole month with tithis and holidays.")
+    }
+}
+
 @main
 struct PurnimaWidgets: WidgetBundle {
     var body: some Widget {
         NepaliWidget()
         EnglishWidget()
         PurnimaWidget()
+        NepaliMonthWidget()
+        EnglishMonthWidget()
     }
 }
