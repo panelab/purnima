@@ -98,7 +98,7 @@ export function SettingsScreen() {
             {row('about', 'info-circle', tr('about', lang), <Value text={appVersion()} />)}
           </Section>
           <Section>
-            {row(() => { Linking.openURL(SPONSOR_URL).catch(() => showToast(SPONSOR_URL.replace('https://', ''))) }, 'heart', tr('sponsor', lang), <Value text={tr('sponsorHint', lang)} />)}
+            {row(() => { Linking.openURL(SPONSOR_URL).catch(() => showToast(SPONSOR_URL.replace('https://', ''))) }, 'heart', tr('sponsor', lang))}
           </Section>
         </ScrollViewContent>
       </ScrollView>

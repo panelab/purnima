@@ -290,7 +290,6 @@ const STRINGS = {
   dayDetails: { en: 'Nakshatra, yoga and karana', ne: 'नक्षत्र, योग र करण' },
   about: { en: 'About', ne: 'बारेमा' },
   sponsor: { en: 'Sponsor', ne: 'सहयोग' },
-  sponsorHint: { en: 'Buy me a momo', ne: 'मोमो खुवाउनुहोस्' },
   version: { en: 'Version', ne: 'संस्करण' },
   min: { en: 'min', ne: 'मिनेट' },
   hour: { en: 'hour', ne: 'घण्टा' },
