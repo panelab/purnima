@@ -1,15 +1,15 @@
+import type { ReactNode } from 'react'
 import { View } from 'nitro-ui-renderer'
 import { tithiName } from '../lib/astro'
-import { nepalTime, tithiDay } from '../lib/dayTimeline'
+import { civilDay, nepalTime, shareOf, tithiAt, type Stretch } from '../lib/dayTimeline'
 import { adLabel, bsLabel } from '../lib/format'
 import { digits, tr, type Lang } from '../lib/i18n'
-import { patroDate } from '../lib/tithiRepeat'
-import { DayAxis, DayBar, useNow } from './DayBar'
 import { explain } from './ExplainSheet'
 import { MoonGlyph } from './MoonGlyph'
 import { Pressable } from './Pressable'
 import { T } from './T'
 import { useTheme } from './theme'
+import { useNow } from './useNow'
 
 /** "5h 48m left", then minutes in the last hour. */
 function timeLeft(ms: number, lang: Lang): string {
@@ -20,60 +20,70 @@ function timeLeft(ms: number, lang: Lang): string {
   return `${[h > 0 ? `${h}h` : '', m > 0 ? `${m}m` : ''].filter(Boolean).join(' ')} left`
 }
 
+/** The moon beside the tithi's name. */
+export const TITHI_MOON = 68
+
 /**
- * The day's tithis: a bar from sunrise to sunrise that shows how the day is shared between them, then
- * each one with the moment it begins and the moment it ends. The running one is filled in and says how
- * long it has left. Times are the national Panchang's where it is published, else JPL crossings. A tap
- * explains the tithi.
+ * One tithi to read at a glance: the running one today, the one at sunrise on any other day, with when it
+ * ends. Today also shows how far along it is. The day's other tithis are short rows under it. Times are
+ * the national Panchang's where it is published, else JPL crossings. A tap explains the tithi.
  */
-export function TithiSchedule({ day, primary, lang, title }: { day: number; primary: 'bs' | 'ad'; lang: Lang; /** Instead of the day's full tithi name, where that is already above it. */ title?: string }) {
+export function TithiSchedule({ day, primary, lang, moon }: { day: number; primary: 'bs' | 'ad'; lang: Lang; /** Instead of the still moon. */ moon?: (tithi: number) => ReactNode }) {
   const t = useTheme()
   const ne = lang === 'ne'
-  const { rise, nextRise, stretches, ticks } = tithiDay(day)
-  const now = useNow(rise, nextRise)
-  const live = now >= rise && now < nextRise
-  const date = (d: number) => (primary === 'bs' && bsLabel(d, lang)) || adLabel(d, lang)
-  const from = (ms: number) => {
+  const civil = civilDay(day)
+  const now = useNow(civil.start, civil.end)
+  const { main, live, sunrise, later } = tithiAt(day, now)
+  const clock = (ms: number) => {
     const at = nepalTime(ms, lang)
-    const when = at.day === day ? at.label : `${date(at.day)}, ${at.label}`
-    return ne ? `${when} देखि` : `From ${when}`
+    if (at.day === day) return at.label
+    const date = live && at.day === day + 1 ? (ne ? 'भोलि' : 'tomorrow') : (primary === 'bs' && bsLabel(at.day, lang)) || adLabel(at.day, lang)
+    return `${date}, ${at.label}`
   }
+  const until = (ms: number) => (ne ? `${clock(ms)} सम्म` : `Until ${clock(ms)}`)
+  const open = (i: number) => explain({ kind: 'tithi', tithi: i }, lang)
+
+  const rows: { label: string; time?: string; s: Stretch }[] = []
+  if (sunrise.start !== main.start) rows.push({ label: ne ? 'सूर्योदयमा' : 'At sunrise', time: until(sunrise.end), s: sunrise })
+  // The first one starts when the big one ends, which is already said.
+  later.forEach((s, i) => rows.push({ label: i === 0 ? tr('next', lang) : ne ? 'त्यसपछि' : 'Then', time: i === 0 ? undefined : ne ? `${clock(s.start)} देखि` : `From ${clock(s.start)}`, s }))
+
   return (
-    <View layout={{ gap: 12 }}>
-      <View layout={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}>
-        <T weight="semibold" color={t.foreground} layout={{ flex: 1 }}>{title ?? patroDate(day, lang).full}</T>
-        <T size="footnote" color={t.secondary}>{ne ? 'सकिने, नेपाल समय' : 'Ends, Nepal time'}</T>
+    <View layout={{ gap: 16 }}>
+      <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Pressable onPress={() => open(main.index)} haptic="selection" pressScale={0.98} layout={{ flex: 1, gap: 2 }}>
+          <T size="footnote" weight="semibold" color={live ? t.primaryText : t.secondary}>{live ? (ne ? 'अहिलेको तिथि' : 'Tithi now') : ne ? 'सूर्योदयको तिथि' : 'Tithi at sunrise'}</T>
+          <T size="large" weight="bold" color={t.foreground}>{tithiName(main.index, ne)}</T>
+          <T size="sm" color={t.secondary}>{`${tr(main.index < 15 ? 'shukla' : 'krishna', lang)} ${tr('paksha', lang)} · ${digits((main.index % 15) + 1, lang)}/${digits(15, lang)}`}</T>
+          <T weight="semibold" color={t.foreground} layout={{ paddingTop: 4 }}>{until(main.end)}</T>
+        </Pressable>
+        {moon?.(main.index) ?? <MoonGlyph tithi={main.index} size={TITHI_MOON} dark={t.dark} sphere />}
       </View>
-      <View layout={{ gap: 6 }}>
-        <DayBar stretches={stretches} rise={rise} nextRise={nextRise} now={now} name={(i) => tithiName(i, ne)} />
-        <DayAxis ticks={ticks} lang={lang} />
-      </View>
-      <View>
-        {stretches.map((s) => {
-          const end = nepalTime(s.end, lang)
-          const running = live && now >= s.start && now < s.end
-          const past = live && s.end <= now
-          return (
-            <Pressable key={s.start} onPress={() => explain({ kind: 'tithi', tithi: s.index }, lang)} haptic="selection" pressScale={0.98}
-              layout={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 6 }}>
-              <MoonGlyph tithi={s.index} size={28} dark={t.dark} sphere />
-              <View layout={{ flex: 1 }}>
-                <T weight={running ? 'bold' : 'medium'} color={past ? t.secondary : t.foreground}>{`${tr(s.index < 15 ? 'shukla' : 'krishna', lang)} ${tithiName(s.index, ne)}`}</T>
-                <T size="footnote" color={t.secondary}>{from(s.start)}</T>
-              </View>
-              <View layout={{ alignItems: 'flex-end', maxWidth: '40%' }}>
-                <T weight={running ? 'bold' : 'medium'} color={past ? t.secondary : t.foreground} textAlign="end">{end.label}</T>
-                {(running || end.day !== day) && (
-                  <T size="footnote" weight={running ? 'semibold' : 'regular'} color={running ? t.primaryText : t.secondary} textAlign="end">
-                    {[end.day !== day ? date(end.day) : '', running ? timeLeft(s.end - now, lang) : ''].filter(Boolean).join(', ')}
-                  </T>
-                )}
-              </View>
+      {live && (
+        <View layout={{ gap: 8 }}>
+          <View layout={{ height: 8, overflow: 'hidden' }} style={{ background: t.selected, cornerRadius: 4 }}>
+            <View layout={{ height: 8, minWidth: 8, width: `${shareOf(now, main.start, main.end) * 100}%` }} style={{ background: t.primary, cornerRadius: 4 }} />
+          </View>
+          <View layout={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+            <T size="footnote" color={t.secondary} layout={{ flexShrink: 1 }}>{ne ? `${clock(main.start)} मा सुरु` : `Started ${clock(main.start)}`}</T>
+            <T size="footnote" weight="semibold" color={t.primaryText}>{timeLeft(main.end - now, lang)}</T>
+          </View>
+        </View>
+      )}
+      {rows.length > 0 && (
+        <View layout={{ gap: 2 }}>
+          <View layout={{ height: 1, marginBottom: 6 }} style={{ background: t.separator }} />
+          {rows.map((r) => (
+            <Pressable key={r.s.start} onPress={() => open(r.s.index)} haptic="selection" pressScale={0.98}
+              layout={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 36 }}>
+              <T size="sm" color={t.secondary} layout={{ width: '30%' }}>{r.label}</T>
+              <T weight="semibold" color={t.foreground}>{tithiName(r.s.index, ne)}</T>
+              {r.time !== undefined && <T size="footnote" color={t.secondary} layout={{ flex: 1 }}>{r.time}</T>}
             </Pressable>
-          )
-        })}
-      </View>
-      {stretches.some((s) => s.index % 15 === 10) && <T size="footnote" color={t.secondary}>{ne ? 'व्रत र पारणको समयका लागि आफ्नो परम्पराको पञ्चाङ्ग हेर्नुहोस्।' : 'For fasting and parana, confirm the observance times in your tradition’s panchang.'}</T>}
+          ))}
+        </View>
+      )}
+      {[main, sunrise].some((s) => s.index % 15 === 10) && <T size="footnote" color={t.secondary}>{ne ? 'व्रत र पारणको समयका लागि आफ्नो परम्पराको पञ्चाङ्ग हेर्नुहोस्।' : 'For fasting and parana, confirm the observance times in your tradition’s panchang.'}</T>}
     </View>
   )
 }
