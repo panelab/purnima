@@ -402,12 +402,202 @@ struct EnglishMonthWidget: Widget {
     }
 }
 
+// MARK: - The tithi now
+
+private let nepal: Calendar = {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "Asia/Kathmandu")!
+    return c
+}()
+
+/// The tithi running now, its moon, when it ends and how far along it is. Times are Nepal's, as in the app.
+struct TithiEntry: TimelineEntry {
+    let date: Date
+    let devanagari: Bool
+    var day = ""
+    var index = 0
+    var name = ""
+    var paksha = ""
+    var until = ""
+    var part = 0.0
+
+    init(_ date: Date, devanagari: Bool) {
+        self.date = date
+        self.devanagari = devanagari
+        let num = { (v: Int) in devanagari ? digits(v) : String(v) }
+        guard let table = MonthTable.shared, let now = table.tithi(at: date) else {
+            name = devanagari ? "तिथि उपलब्ध छैन" : "No tithi data"
+            return
+        }
+        index = now.index
+        name = tithiName(index, devanagari)
+        let side = index < 15 ? (devanagari ? "शुक्ल पक्ष" : "Shukla paksha") : (devanagari ? "कृष्ण पक्ष" : "Krishna paksha")
+        paksha = "\(side) · \(num(index % 15 + 1))/\(num(15))"
+        part = date.timeIntervalSince(now.start) / now.end.timeIntervalSince(now.start)
+
+        let end = nepal.dateComponents([.hour, .minute], from: now.end)
+        let hour = end.hour!, minute = end.minute!, twelve = (hour + 11) % 12 + 1
+        let later = !nepal.isDate(now.end, inSameDayAs: date)
+        if devanagari {
+            let time = (4..<12).contains(hour) ? "बिहान" : (12..<16).contains(hour) ? "दिउँसो" : (16..<19).contains(hour) ? "बेलुका" : "राति"
+            until = "\(later ? "भोलि " : "")\(time) \(num(twelve)):\(minute < 10 ? "०" : "")\(num(minute)) सम्म"
+        } else {
+            until = "Until \(later ? "tomorrow, " : "")\(twelve):\(minute < 10 ? "0" : "")\(minute) \(hour < 12 ? "AM" : "PM")"
+        }
+
+        let today = Int(floor((date.timeIntervalSince1970 + Double(nepal.timeZone.secondsFromGMT(for: date))) / 86400))
+        if let month = table.bikram(today) {
+            let weekday = nepal.component(.weekday, from: date) - 1
+            let week = devanagari ? nepaliWeek : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+            day = "\(week[weekday]), \((devanagari ? nepaliMonths : months)[month.month]) \(num(today - month.first + 1))"
+        }
+    }
+}
+
+struct Tithis: TimelineProvider {
+    let devanagari: Bool
+    func placeholder(in context: Context) -> TithiEntry { TithiEntry(.now, devanagari: devanagari) }
+    func getSnapshot(in context: Context, completion: @escaping (TithiEntry) -> Void) { completion(TithiEntry(.now, devanagari: devanagari)) }
+    /// Every hour for the bar, and the very minute a tithi or the day changes.
+    func getTimeline(in context: Context, completion: @escaping (Timeline<TithiEntry>) -> Void) {
+        let now = Date.now
+        var times = Set((0..<36).map { now.addingTimeInterval(Double($0) * 3600) })
+        let end = now.addingTimeInterval(36 * 3600)
+        var at = now
+        while let next = MonthTable.shared?.tithi(at: at)?.end, next < end {
+            times.insert(next)
+            at = next
+        }
+        for n in 1...2 {
+            let midnight = nepal.date(byAdding: .day, value: n, to: nepal.startOfDay(for: now))!
+            if midnight < end { times.insert(midnight) }
+        }
+        completion(Timeline(entries: times.sorted().map { TithiEntry($0, devanagari: devanagari) }, policy: .atEnd))
+    }
+}
+
+/// The full moon with its night side darkened: half the disc, and the ellipse of the terminator added or taken away.
+private struct PhaseMoon: View {
+    let tithi: Int
+
+    private var night: Path {
+        let angle = Double(tithi + 1) * 12 * .pi / 180
+        // The lit edge is on the right while the moon grows.
+        let side = tithi < 15 ? -1.0 : 1.0
+        return Path { p in
+            let steps = 48
+            for i in 0...steps {
+                let a = -Double.pi / 2 + Double.pi * Double(i) / Double(steps)
+                let at = CGPoint(x: 0.5 + side * cos(a) / 2, y: 0.5 + sin(a) / 2)
+                if i == 0 { p.move(to: at) } else { p.addLine(to: at) }
+            }
+            for i in 0...steps {
+                let a = Double.pi / 2 - Double.pi * Double(i) / Double(steps)
+                p.addLine(to: CGPoint(x: 0.5 - side * cos(angle) * cos(a) / 2, y: 0.5 + sin(a) / 2))
+            }
+            p.closeSubpath()
+        }
+    }
+
+    var body: some View {
+        if let path = Bundle.main.path(forResource: "moon", ofType: "png"), let image = UIImage(contentsOfFile: path) {
+            Image(uiImage: image).resizable().scaledToFit()
+                .overlay { GeometryReader { g in night.applying(.init(scaleX: g.size.width, y: g.size.height)).fill(.black.opacity(0.74)).blur(radius: g.size.width / 60) } }
+                .clipShape(Circle())
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+struct TithiView: View {
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
+    let tithi: TithiEntry
+
+    private var accent: Color { scheme == .dark ? Color(red: 0.56, green: 0.69, blue: 1) : Color(red: 0.11, green: 0.31, blue: 0.85) }
+
+    private var bar: some View {
+        GeometryReader { g in
+            Capsule().fill(.primary.opacity(0.12))
+                .overlay(alignment: .leading) { Capsule().fill(accent).frame(width: max(6, g.size.width * tithi.part)) }
+        }.frame(height: 6)
+    }
+
+    @ViewBuilder private var content: some View {
+        switch family {
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 1) {
+                Text(tithi.name).font(.headline)
+                Text(tithi.paksha).font(.caption)
+                Text(tithi.until).font(.caption)
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        case .systemSmall:
+            VStack(alignment: .leading, spacing: 3) {
+                PhaseMoon(tithi: tithi.index).frame(width: 48, height: 48)
+                Spacer(minLength: 2)
+                Text(tithi.day).font(.system(size: 11, weight: .semibold)).foregroundStyle(accent)
+                Text(tithi.name).font(.system(size: 21, weight: .bold))
+                Text(tithi.until).font(.system(size: 12)).foregroundStyle(.secondary)
+                bar.padding(.top, 4)
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        default:
+            VStack(spacing: 12) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(tithi.day).font(.system(size: 12, weight: .semibold)).foregroundStyle(accent)
+                        Text(tithi.name).font(.system(size: 27, weight: .bold))
+                        Text(tithi.paksha).font(.system(size: 13)).foregroundStyle(.secondary)
+                        Text(tithi.until).font(.system(size: 14, weight: .semibold))
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                    PhaseMoon(tithi: tithi.index).frame(width: 78, height: 78)
+                }
+                bar
+            }
+        }
+    }
+
+    var body: some View {
+        Group {
+            if #available(iOS 17, *) {
+                content.containerBackground(for: .widget) { Color(uiColor: .systemBackground) }
+            } else if family == .accessoryRectangular {
+                content
+            } else {
+                content.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(uiColor: .systemBackground))
+            }
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private func tithiConfiguration(_ kind: String, devanagari: Bool, _ title: String, _ summary: String) -> some WidgetConfiguration {
+    StaticConfiguration(kind: kind, provider: Tithis(devanagari: devanagari)) { TithiView(tithi: $0) }
+        .configurationDisplayName(title)
+        .description(summary)
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+}
+
+struct NepaliTithiWidget: Widget {
+    var body: some WidgetConfiguration {
+        tithiConfiguration("PurnimaNepaliTithi", devanagari: true, "आजको तिथि · Tithi", "अहिलेको तिथि र कहिलेसम्म।")
+    }
+}
+
+struct EnglishTithiWidget: Widget {
+    var body: some WidgetConfiguration {
+        tithiConfiguration("PurnimaEnglishTithi", devanagari: false, "Today's tithi (English)", "The tithi running now and when it ends.")
+    }
+}
+
 @main
 struct PurnimaWidgets: WidgetBundle {
     var body: some Widget {
         NepaliWidget()
         EnglishWidget()
         PurnimaWidget()
+        NepaliTithiWidget()
+        EnglishTithiWidget()
         NepaliMonthWidget()
         NepaliEnglishMonthWidget()
         EnglishMonthWidget()
