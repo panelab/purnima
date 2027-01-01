@@ -392,6 +392,7 @@ const STRINGS = {
   introCalendar: { en: 'The other date shows beside it', ne: 'अर्को मिति सँगै देखिन्छ' },
   introSkip: { en: 'Skip', ne: 'छोड्नुहोस्' },
   introNext: { en: 'Continue', ne: 'अगाडि बढ्नुहोस्' },
+  introHint: { en: 'Nepali dates, tithis and festivals', ne: 'नेपाली मिति, तिथि र चाडपर्व' },
   introStart: { en: 'Start', ne: 'सुरु गर्नुहोस्' },
   introAgain: { en: 'See the welcome again', ne: 'स्वागत फेरि हेर्नुहोस्' },
   viewTithiGridHint: { en: 'The month in moons, a tithi under each date', ne: 'महिनाभरिको चन्द्रमा, हरेक मितिमा तिथि' },
