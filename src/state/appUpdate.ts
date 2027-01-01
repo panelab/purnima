@@ -12,6 +12,7 @@ import { showToast } from '../ui/toast'
 import { cacheStore } from './storage'
 
 const CHECK_EVERY_MS = 6 * 3600_000
+const RETRY_MS = 10 * 60_000
 const QUIET_AFTER_NO_MS = 3 * 86400_000
 const URGENT_PRIORITY = 4
 const URGENT_DAYS = 7
@@ -52,6 +53,8 @@ async function run(lang: () => Lang, presentReady: (lang: Lang, restart: () => v
     const u = await api().check()
     phase = 'updating'
     if (u.failed) {
+      // Offline says nothing about updates: ask again on a return to the app, not in six hours.
+      lastCheck = now - CHECK_EVERY_MS + RETRY_MS
       if (asked) showToast(tr('updFailed', lang()), undefined, 'skip')
       return
     }
