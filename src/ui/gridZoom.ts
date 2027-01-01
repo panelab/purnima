@@ -1,10 +1,10 @@
 /**
- * Pinch zoom for the month grid. The whole month is one sheet of tiles; between two zooms it is that sheet
- * stretched, which costs one transform a frame. Halfway to the next zoom the tiles are laid out again for
- * it under the fingers, so names appear while they still move, and letting go settles on whole columns.
+ * Pinch zoom for the month grid. Each zoom has its own finished sheet of tiles (ZoomSheet.tsx), all lying on
+ * the same spot. Under the fingers they only stretch, and around halfway one fades into the next, so no frame
+ * lays out a tile. React hears of the new zoom when the fingers let go, and the grid settles on whole columns.
  */
 
-import { AnimationCurve, GestureRecognizerState, type ViewRef } from 'nitro-ui-renderer'
+import { GestureRecognizerState, type ViewRef } from 'nitro-ui-renderer'
 import { PinchGestureRecognizer } from 'app-pinch'
 import { ZOOMS, type Zoom } from './DayCell'
 import { haptic } from './feedback'
@@ -15,14 +15,15 @@ export const EDGE = 10
 /** A zoom's magnification, 1 for the whole month. */
 const MAG = ZOOMS.map((z) => 7 / z.columns)
 const MAX = MAG[2]!
-/** Past the midpoint by this much before the tiles change, so they never flicker between two. */
+/** Past the midpoint by this much before the zoom counts as the next one, so it never flickers between two. */
 const HOLD = 1.05
+/** Half the stretch between two zooms over which one sheet fades into the next. */
+const FADE = 0.2
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
 export class GridZoom {
   readonly pinch = new PinchGestureRecognizer()
-  sheet: ViewRef | null = null
   /** The tiles drawn for each zoom. */
   readonly sheets: (ViewRef | null)[] = []
   /** Brings a hidden sheet up to date before it shows. */
@@ -32,7 +33,7 @@ export class GridZoom {
   /** Everything under the grid. */
   below: ViewRef | null = null
   pinching = false
-  /** Re-renders the tiles for a zoom. */
+  /** Makes a zoom the one in use. */
   onLevel: (level: Zoom) => void = () => {}
   /** The zoom I left the grid on. */
   onRest: (level: Zoom) => void = () => {}
@@ -54,7 +55,7 @@ export class GridZoom {
     this.pinch.onPinch = () => this.pinched()
   }
 
-  /** After every layout: the size of the grid now. True when the tiles just changed zoom. */
+  /** After every layout: the size of the grid now. */
   laidOut(level: Zoom, width: number, rows: number, heights: readonly number[]) {
     const first = this.width === 0
     const changed = level !== this.level
@@ -104,21 +105,35 @@ export class GridZoom {
 
   /** Puts the sheet, the weekday names and what is below where `z`, `x` and `y` say. */
   private place() {
-    const own = MAG[this.level]!
     const wide = this.width * this.z
-    const base = this.width * own
     const tall = this.tileAt(this.z) * this.rows
-    const baseTall = this.heights[this.level]! * this.rows
-    // A view scales about its centre.
-    this.sheet?.setScale(this.z / own, baseTall === 0 ? 1 : tall / baseTall, 1)
-    this.sheet?.setTranslation(-this.x + (wide - base) / 2, this.y + (tall - baseTall) / 2, 0)
-    this.below?.setTranslation(0, this.y + tall - baseTall, 0)
+    this.sheets.forEach((sheet, i) => {
+      if (sheet === null) return
+      const base = this.width * MAG[i]!
+      const baseTall = this.heights[i]! * this.rows
+      // A view scales about its centre.
+      sheet.setScale(wide / base, baseTall === 0 ? 1 : tall / baseTall, 1)
+      sheet.setTranslation(-this.x + (wide - base) / 2, this.y + (tall - baseTall) / 2, 0)
+      sheet.opacity = this.shown(i)
+    })
+    this.below?.setTranslation(0, this.y + tall - this.heights[this.level]! * this.rows, 0)
     const column = wide / 7
     this.labels.forEach((l, i) => l?.setTranslation(EDGE - this.x + column * (i + 0.5) - LABEL / 2, 0, 0))
   }
 
+  /** How much of a zoom's sheet shows now: all of it near its own magnification, fading around halfway to the next. */
+  private shown(i: number): number {
+    const z = clamp(this.z, 1, MAX)
+    const low = z < MAG[1]! ? 0 : 1
+    if (i !== low && i !== low + 1) return 0
+    const part = Math.log(z / MAG[low]!) / Math.log(MAG[low + 1]! / MAG[low]!)
+    const f = clamp((part - 0.5 + FADE) / (2 * FADE), 0, 1)
+    const eased = f * f * (3 - 2 * f)
+    return i === low ? 1 - eased : eased
+  }
+
   private spring(preset: readonly [number, number] = SPRING.settle) {
-    this.sheet?.animateSpring(preset[0], preset[1], () => this.place()).startAnimation()
+    this.sheets[this.level]?.animateSpring(preset[0], preset[1], () => this.place()).startAnimation()
   }
 
   private pinched() {
@@ -142,8 +157,8 @@ export class GridZoom {
       if (next !== this.asked) {
         this.asked = next
         haptic('selection')
-        this.onLevel(next)
       }
+      for (let i = 0; i < 3; i++) if (this.shown(i) > 0) this.flush[i]?.()
       this.place()
       return
     }
@@ -216,14 +231,6 @@ export class GridZoom {
     this.x = this.snap(at - (this.width - w) / 2)
     if (animated) this.spring()
     else this.place()
-  }
-
-  /** The tiles for the new zoom come up out of the old ones. */
-  fade() {
-    const v = this.sheet
-    if (v === null) return
-    v.opacity = 0.55
-    v.animate(0.22, AnimationCurve.EaseOut, () => { v.opacity = 1 }).startAnimation()
   }
 }
 

@@ -21,8 +21,9 @@ import { useCalendarDataVersion } from '../state/sync'
 import { EventLine, HolidayPill, RoutineSection, WorkDayButton, WorkingPill, eventTone } from '../ui/CalendarBits'
 import { WeatherChip } from '../ui/WeatherCard'
 import { Chip, Header, IconButton, Page, Row, Section, Separator, SplitPage } from '../ui/components'
-import { DayCell, TILE_MIN, ZOOMS, cellGrow, decorate, fitMonth, monthPrints, tileHeight, type Zoom } from '../ui/DayCell'
+import { TILE_MIN, ZOOMS, cellGrow, decorate, fitMonth, monthPrints, tileHeight, type Zoom } from '../ui/DayCell'
 import { EDGE, GridZoom, LABEL } from '../ui/gridZoom'
+import { ZoomSheet, type MonthLook } from '../ui/ZoomSheet'
 import { TithiCell } from '../ui/TithiCell'
 import { dismissSheet, presentSheet } from '../ui/Sheet'
 import { haptic } from '../ui/feedback'
@@ -500,16 +501,21 @@ function MonthScreen() {
   handlers.current = { select, dayActions }
   const onCellSelect = useCallback((day: number) => handlers.current.select(day), [])
   const onCellLong = useCallback((day: number) => handlers.current.dayActions(day), [])
+  const look = useMemo<MonthLook>(() => ({
+    model, decos, other: cellPrefs.other, lang, theme: t, today, fadePast,
+    selected: marking === null ? selected : null,
+    mark: brush === undefined ? null : {
+      color: brush.color,
+      joined: model.cells.map((c) => (lit(c.day) ? (lit(c.day - 1) ? 1 : 0) | (lit(c.day + 1) ? 2 : 0) : -1)),
+    },
+    onSelect: onCellSelect,
+    onLong: brush === undefined ? onCellLong : undefined,
+  }), [model, decos, cellPrefs.other, lang, t, today, fadePast, marking, selected, brush, paint, onCellSelect, onCellLong])
 
   useLayoutEffect(() => {
     if (gridRef.current === null || calView !== 'grid') return
     grid.laidOut(zoom, gridWidth, model.cells.length / 7, tiles.map((x) => x.height))
   }, [grid, zoom, model, tiles, gridWidth, calView, split])
-  const drawn = useRef(zoom)
-  useLayoutEffect(() => {
-    if (drawn.current !== zoom) grid.fade()
-    drawn.current = zoom
-  }, [grid, zoom])
   // The picked day comes into view, except right after a swipe into this month.
   const shownMonth = useRef('')
   useLayoutEffect(() => {
@@ -636,30 +642,8 @@ function MonthScreen() {
       </View>
   )
   const month = (
-          <View ref={gridRef} gestureRecognizers={[pan, grid.pinch]}>
-            <View ref={(v) => { grid.sheet = v }} layout={{ flexDirection: 'row', flexWrap: 'wrap', marginLeft: EDGE, width: tiles[zoom]!.width * 7 }}>
-              {model.cells.map((c, i) => (
-                <DayCell
-                  key={i}
-                  cell={c}
-                  deco={decos[i]!}
-                  other={cellPrefs.other}
-                  zoom={tiles[zoom]!.look}
-                  grow={tiles[zoom]!.grow}
-                  width={tiles[zoom]!.width}
-                  height={tiles[zoom]!.height}
-                  lang={lang}
-                  theme={t}
-                  today={c.day === today}
-                  selected={marking === null && c.day === selected}
-                  marked={lit(c.day) ? brush!.color : undefined}
-                  joined={lit(c.day) ? (lit(c.day - 1) ? 1 : 0) | (lit(c.day + 1) ? 2 : 0) : 0}
-                  past={fadePast && c.day < today}
-                  onSelect={onCellSelect}
-                  onLong={brush === undefined ? onCellLong : undefined}
-                />
-              ))}
-            </View>
+          <View ref={gridRef} gestureRecognizers={[pan, grid.pinch]} layout={{ height: gridTall }}>
+            {ZOOMS.map((_, i) => <ZoomSheet key={i} level={i as Zoom} active={i === zoom} month={look} tile={tiles[i]!} grid={grid} />)}
           </View>
   )
   const panels = (
