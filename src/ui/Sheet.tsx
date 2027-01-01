@@ -16,7 +16,7 @@ import { SPRING, project, rubberBand, heading } from './motion'
 import { RADIUS, useTheme } from './theme'
 import { useWindow } from './window'
 
-let content: { readonly id: number; readonly node: ReactNode; readonly scrolls: boolean } | null = null
+let content: { readonly id: number; readonly node: ReactNode; readonly scrolls: boolean; readonly fit: boolean } | null = null
 let seq = 0
 let close: ((then?: () => void) => void) | null = null
 const signal = new Signal()
@@ -30,10 +30,13 @@ function claimBack(on: boolean) {
   } catch {}
 }
 
-/** `scrolls`: the content scrolls itself, so only the grabber strip drags the sheet down. */
-export function presentSheet(node: ReactNode, opts?: { scrolls?: boolean }) {
+/**
+ * `scrolls`: the content scrolls itself, so only the grabber strip drags the sheet down. `fit`: the sheet is
+ * as tall as its content and scrolls it past the top of the screen, for content that may not fit.
+ */
+export function presentSheet(node: ReactNode, opts?: { scrolls?: boolean; fit?: boolean }) {
   if (content === null) claimBack(true)
-  content = { id: ++seq, node, scrolls: opts?.scrolls === true }
+  content = { id: ++seq, node, scrolls: opts?.scrolls === true, fit: opts?.fit === true }
   signal.emit()
 }
 
@@ -81,7 +84,7 @@ export function SheetHost({ overlay = false }: { overlay?: boolean }) {
   // render as constant, and kept showing the first sheet it rendered.
   const current = useSyncExternalStore(signal.subscribe, readContent)
   if (current === null || covered) return null
-  return <SheetFrame key={current.id} scrolls={current.scrolls}>{current.node}</SheetFrame>
+  return <SheetFrame key={current.id} scrolls={current.scrolls} fit={current.fit}>{current.node}</SheetFrame>
 }
 
 /**
@@ -96,7 +99,7 @@ const OFFSCREEN = 720
 /** Wider than this a sheet stands in the middle. */
 const SHEET_MAX = 640
 
-function SheetFrame({ children, scrolls }: { children: ReactNode; scrolls: boolean }) {
+function SheetFrame({ children, scrolls, fit }: { children: ReactNode; scrolls: boolean; fit: boolean }) {
   const t = useTheme()
   const insets = useSafeAreaInsets()
   const win = useWindow()
@@ -107,7 +110,10 @@ function SheetFrame({ children, scrolls }: { children: ReactNode; scrolls: boole
   // On its side a phone is too low for most sheets: the content scrolls inside one no taller than the screen.
   const inner = useRef<ViewRef>(null)
   const [tall, setTall] = useState(0)
-  const low = win.wide && win.h < 560 && !scrolls
+  const low = fit || (win.wide && win.h < 560 && !scrolls)
+  const most = win.h < 560 ? 0.96 : 0.88
+  /** A drag on the content scrolls it, so the sheet itself moves by its grabber. */
+  const grab = scrolls || fit
   useLayoutEffect(() => {
     const h = low ? inner.current?.getFrame().height ?? 0 : 0
     if (Math.abs(h - tall) > 0.5) setTall(h)
@@ -191,15 +197,15 @@ function SheetFrame({ children, scrolls }: { children: ReactNode; scrolls: boole
       <View ref={scrim} gestureRecognizers={[tap]} layout={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} style={{ background: t.scrim }} />
       <View
         ref={panel}
-        gestureRecognizers={scrolls ? [] : [pan]}
+        gestureRecognizers={grab ? [] : [pan]}
         layout={{ paddingBottom: insets.bottom + keyboard + 12, maxHeight: win.h > 0 && win.h < 560 ? '96%' : '88%', ...(win.w > SHEET_MAX ? { width: SHEET_MAX, alignSelf: 'center' } : undefined) }}
         style={{ background: t.screen, cornerRadius: RADIUS.group, maskedCorners: ['topLeft', 'topRight'] }}
       >
-        <View gestureRecognizers={scrolls ? [pan] : []} layout={{ alignItems: 'center', paddingTop: scrolls ? 10 : 8, paddingBottom: scrolls ? 12 : 4 }}>
+        <View gestureRecognizers={grab ? [pan] : []} layout={{ alignItems: 'center', paddingTop: grab ? 10 : 8, paddingBottom: grab ? 12 : 4 }}>
           <View layout={{ width: 36, height: 5 }} style={{ background: t.selected, cornerRadius: 2.5 }} />
         </View>
         {low ? (
-          <ScrollView layout={{ height: Math.min(tall === 0 ? win.h * 0.8 : tall, win.h * 0.96 - insets.bottom - keyboard - 34), flex: 0 }} showsVerticalScrollIndicator={false}>
+          <ScrollView layout={{ height: Math.min(tall === 0 ? win.h * 0.8 : tall, win.h * most - insets.bottom - keyboard - 34), flex: 0 }} showsVerticalScrollIndicator={false}>
             <ScrollViewContent><View ref={inner}>{body}</View></ScrollViewContent>
           </ScrollView>
         ) : body}
