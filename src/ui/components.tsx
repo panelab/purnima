@@ -264,7 +264,7 @@ export function Segmented<V extends string | number>({
  * row around it takes the tap. With its own tap target inside the row's, one tap on the switch fired
  * both, and the second one flipped the setting straight back.
  */
-export function Toggle({ value }: { value: boolean }) {
+export function Toggle({ value, on, off, dot = '#ffffff' }: { value: boolean; on?: string; off?: string; dot?: string }) {
   const t = useTheme()
   const knob = useRef<ViewRef>(null)
   const lit = useRef<ViewRef>(null)
@@ -279,9 +279,9 @@ export function Toggle({ value }: { value: boolean }) {
     was.current = value
   }, [value])
   return (
-    <View isUserInteractionEnabled={false} layout={{ width: 58, height: 34 }} style={{ background: t.toggleOff, cornerRadius: 17 }}>
-      <View ref={lit} layout={{ position: 'absolute', top: 0, left: 0, width: 58, height: 34 }} style={{ background: t.primary, cornerRadius: 17 }} />
-      <View ref={knob} layout={{ position: 'absolute', top: 3, left: 3, width: 28, height: 28 }} style={{ background: '#ffffff', cornerRadius: 14 }} />
+    <View isUserInteractionEnabled={false} layout={{ width: 58, height: 34 }} style={{ background: off ?? t.toggleOff, cornerRadius: 17 }}>
+      <View ref={lit} layout={{ position: 'absolute', top: 0, left: 0, width: 58, height: 34 }} style={{ background: on ?? t.primary, cornerRadius: 17 }} />
+      <View ref={knob} layout={{ position: 'absolute', top: 3, left: 3, width: 28, height: 28 }} style={{ background: dot, cornerRadius: 14 }} />
     </View>
   )
 }
