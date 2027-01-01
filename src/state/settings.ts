@@ -128,7 +128,7 @@ export interface Settings {
 const DEFAULTS: Settings = {
   onboarded: false,
   lang: 'en', theme: 'system', palette: 'classic', occasionTheme: true, occasionPick: '', font: 'dm-sans', fontNe: 'same', textSize: 16, iconSet: 'tabler', iconSize: 90, primary: 'bs', weekStart: 0, weekend: [0, 6], weekFrom: DEFAULT_ORGS[0] ?? '',
-  calView: 'grid', gridZoom: 0, cells: DEFAULT_CELLS, timeline: DEFAULT_TIMELINE, dayBadge: 'off', celebrate: true, holidayAlerts: 'holidays', showRoutines: true, routineTab: null, dayDetails: false, fadePast: true, todayDesign: 'arc', saverTurn: 'auto', saverClock: true,
+  calView: 'grid', gridZoom: 0, cells: DEFAULT_CELLS, timeline: DEFAULT_TIMELINE, dayBadge: 'off', celebrate: true, holidayAlerts: 'holidays', showRoutines: true, routineTab: null, dayDetails: false, fadePast: false, todayDesign: 'arc', saverTurn: 'auto', saverClock: true,
 }
 
 function load(): Settings {
