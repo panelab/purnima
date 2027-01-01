@@ -247,8 +247,9 @@ async function run() {
     merge(o, d)
     if (d.org !== undefined) o.profile = d.org
   }
-  setEtag(res.etag ?? '')
+  // The rows before the tag that vouches for them: stopped in between, the next sync asks again.
   if (changed || moved) save()
+  setEtag(res.etag ?? '')
   // Dates first: a slow logo download never holds back a moved event.
   if (changed) apply()
   await missingLogos()
