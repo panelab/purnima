@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { Image, View } from 'nitro-ui-renderer'
 import { tithiIllumination } from '../lib/lunar'
-import { MOON_FULL, MOON_SHADES } from './moonImages'
+import { MOON_FULL, MOON_PHASES, MOON_SHADES } from './moonImages'
 import { SheetSettled } from './Sheet'
 import { DARK, LIGHT } from './theme'
 
@@ -20,10 +20,13 @@ export function MoonGlyph({ tithi, size, dark, sphere = false }: {
   // Android leaves an image unpainted that first loads while its sheet slides in; see Icon.
   const settled = useContext(SheetSettled)
   if (sphere) {
+    const phase = ((tithi % 30) + 30) % 30
+    // The finished 96 px phase up to here: a month of full-size moons is some 28 MB decoded.
+    if (size <= 36) return <Image key={settled} image={MOON_PHASES[phase]!} resizeMode="contain" layout={{ width: size, height: size }} />
     return (
       <View key={settled} layout={{ width: size, height: size }}>
         <Image image={MOON_FULL} resizeMode="contain" layout={{ position: 'absolute', left: 0, top: 0, width: size, height: size }} />
-        <Image image={MOON_SHADES[((tithi % 30) + 30) % 30]!} resizeMode="contain" layout={{ position: 'absolute', left: 0, top: 0, width: size, height: size }} />
+        <Image image={MOON_SHADES[phase]!} resizeMode="contain" layout={{ position: 'absolute', left: 0, top: 0, width: size, height: size }} />
       </View>
     )
   }
