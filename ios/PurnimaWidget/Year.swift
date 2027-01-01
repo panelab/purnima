@@ -192,6 +192,10 @@ private struct MonthTable {
     let starts: [Int]
     let tithiFrom: Int
     let tithi: [UInt8]
+    /// The number of the first tithi, the minute it began, and how many minutes each one lasts.
+    let firstTithi: Int
+    let tithiStart: Int
+    let tithiLengths: [Int]
     let holidays: [Int: (en: String, ne: String)]
 
     static let shared = MonthTable()
@@ -206,6 +210,12 @@ private struct MonthTable {
         self.starts = starts
         tithiFrom = from
         tithi = Array(lines[3].utf8)
+        let times = lines[4].split(separator: "|")
+        guard times.count == 3, let firstTithi = Int(times[0]), let tithiStart = Int(times[1]) else { return nil }
+        self.firstTithi = firstTithi
+        self.tithiStart = tithiStart
+        let packed = Array(times[2].utf8)
+        tithiLengths = stride(from: 0, to: packed.count - 2, by: 3).map { Int(String(decoding: packed[$0..<$0 + 3], as: UTF8.self), radix: 36) ?? 0 }
         var holidays: [Int: (en: String, ne: String)] = [:]
         for line in lines.dropFirst(5) {
             let parts = line.split(separator: "|")
@@ -218,6 +228,20 @@ private struct MonthTable {
         let i = day - tithiFrom
         guard tithi.indices.contains(i) else { return nil }
         return Int(String(UnicodeScalar(tithi[i])), radix: 36)
+    }
+
+    /// The tithi running at a moment, as the national Panchang times it.
+    func tithi(at date: Date) -> (index: Int, start: Date, end: Date)? {
+        let minute = Int(floor(date.timeIntervalSince1970 / 60))
+        var at = tithiStart
+        guard minute >= at else { return nil }
+        for (i, length) in tithiLengths.enumerated() {
+            if minute < at + length {
+                return ((firstTithi + i) % 30, Date(timeIntervalSince1970: Double(at) * 60), Date(timeIntervalSince1970: Double(at + length) * 60))
+            }
+            at += length
+        }
+        return nil
     }
 
     func bikram(_ day: Int) -> Span? {
