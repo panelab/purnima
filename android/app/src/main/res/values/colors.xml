@@ -7,5 +7,7 @@
   <color name="muted">#A1A1AA</color>
   <color name="highlight">#401B4ED8</color>
   <color name="holiday">#C8102E</color>
+  <color name="primary_text">#1B4ED8</color>
+  <color name="track">#E2E2E5</color>
   <color name="on_primary">#FFFFFF</color>
 </resources>
