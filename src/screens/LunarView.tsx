@@ -335,11 +335,11 @@ function DayPanchang({ day, lang, primary }: Pick<Rows['hero'], 'day' | 'lang' |
       ? ne ? 'यो तिथि लगातार दुई सूर्योदयमा पर्छ (तिथि वृद्धि)।' : 'This tithi spans two sunrises (Vriddhi).'
       : ''
   return (
-    <View layout={{ paddingHorizontal: 20, gap: 14 }}>
+    <View layout={{ paddingHorizontal: 16, gap: 12 }}>
       <T size="headline" weight="bold">{`${weekdayName(day, lang)}, ${date}`}</T>
       {note !== '' && <T size="sm" color={t.primaryText}>{note}</T>}
-      <TithiSchedule day={day} lang={lang} primary={primary} />
-      <PanchangSchedule day={day} lang={lang} />
+      <View layout={{ padding: 16 }} style={{ background: t.groupedCard, cornerRadius: RADIUS.card }}><TithiSchedule day={day} lang={lang} primary={primary} /></View>
+      <View layout={{ padding: 16 }} style={{ background: t.groupedCard, cornerRadius: RADIUS.card }}><PanchangSchedule day={day} lang={lang} /></View>
     </View>
   )
 }
