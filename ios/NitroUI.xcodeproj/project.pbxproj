@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0440CD4C6528943379F884C0 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DC7CBC4FE7D8835FF85B613C /* Foundation.framework */; };
 		58F49E5D1C6BAE73B582F0D8 /* months.txt in Resources */ = {isa = PBXBuildFile; fileRef = 1A583CEDDB1A126AEC378E99 /* months.txt */; };
+		6AD34A73334B05036ECD8125 /* moon.png in Resources */ = {isa = PBXBuildFile; fileRef = A0681A55ACC237EA56575029 /* moon.png */; };
 		60DE25F004F03FF84BA1C736 /* Year.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB3D89A4F1B763E598C31232 /* Year.swift */; };
 		725A9503EAC79A4A4C99C2AE /* PurnimaWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 97F4F60B0F378222EC723799 /* PurnimaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B85AAA02305B23CA002C8DF6 /* NitroUIApp in Frameworks */ = {isa = PBXBuildFile; productRef = B85AAA01305B23CA002C8DF6 /* NitroUIApp */; };
@@ -42,6 +43,7 @@
 
 /* Begin PBXFileReference section */
 		1A583CEDDB1A126AEC378E99 /* months.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = months.txt; sourceTree = "<group>"; };
+		A0681A55ACC237EA56575029 /* moon.png */ = {isa = PBXFileReference; includeInIndex = 1; path = moon.png; sourceTree = "<group>"; };
 		97F4F60B0F378222EC723799 /* PurnimaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PurnimaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		AABBCCDD0000000000000001 /* NitroUI.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = ../.nitro/NitroUI.xcconfig; sourceTree = "<group>"; };
 		B85AA9E8305B1D50002C8DF6 /* NitroUI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NitroUI.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -96,6 +98,7 @@
 			children = (
 				EB3D89A4F1B763E598C31232 /* Year.swift */,
 				1A583CEDDB1A126AEC378E99 /* months.txt */,
+				A0681A55ACC237EA56575029 /* moon.png */,
 				D29979154A26F9F0FC12CE94 /* Info.plist */,
 			);
 			name = PurnimaWidget;
@@ -236,6 +239,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				58F49E5D1C6BAE73B582F0D8 /* months.txt in Resources */,
+				6AD34A73334B05036ECD8125 /* moon.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
