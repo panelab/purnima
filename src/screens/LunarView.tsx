@@ -157,7 +157,7 @@ export function LunarView({
   const [filter, setFilter] = useState<FilterMode>('all')
   actions.pick = day => {
     onPick(day)
-    presentSheet(<DayPanchang day={day} primary={primary} lang={lang} />)
+    presentSheet(<DayPanchang day={day} primary={primary} lang={lang} />, { fit: true })
   }
   actions.open = onOpen
   actions.setFilter = setFilter
