@@ -6,6 +6,9 @@ import java.time.YearMonth
 /** One month of a calendar: where it starts, how long it is, and its name. */
 class WidgetMonth(val first: Long, val length: Int, val month: Int, val year: Int)
 
+/** A tithi, 0 Shukla Pratipada to 29 Aunsi, with the milliseconds it starts and ends at. */
+class WidgetTithi(val index: Int, val start: Long, val end: Long)
+
 /** BS months, tithis and public holidays from res/raw/months (assets/widgetData.ts writes it and says what each line is). */
 class WidgetCalendar(lines: List<String>) {
     class Holiday(val en: String, val ne: String)
@@ -14,6 +17,7 @@ class WidgetCalendar(lines: List<String>) {
     private val starts: LongArray
     private val tithiFrom = lines[2].toLong()
     private val tithis = lines[3]
+    private val times = lines[4].split('|')
     private val holidays = HashMap<Long, Holiday>()
 
     init {
@@ -29,6 +33,20 @@ class WidgetCalendar(lines: List<String>) {
 
     /** 0 Shukla Pratipada to 29 Aunsi, or null outside the years the file covers. */
     fun tithi(day: Long): Int? = tithis.getOrNull((day - tithiFrom).toInt())?.digitToInt(36)
+
+    /** The tithi running at a moment, as the national Panchang times it; null outside the years the file covers. */
+    fun tithiAt(now: Long): WidgetTithi? {
+        var at = times[1].toLong()
+        val minute = Math.floorDiv(now, 60_000L)
+        if (minute < at) return null
+        val lengths = times[2]
+        for (i in 0 until lengths.length / 3) {
+            val end = at + lengths.substring(i * 3, i * 3 + 3).toInt(36)
+            if (minute < end) return WidgetTithi((times[0].toInt() + i) % 30, at * 60_000, end * 60_000)
+            at = end
+        }
+        return null
+    }
 
     fun holiday(day: Long): Holiday? = holidays[day]
 
