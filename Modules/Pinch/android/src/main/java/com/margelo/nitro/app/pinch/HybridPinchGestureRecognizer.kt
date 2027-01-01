@@ -62,6 +62,8 @@ class HybridPinchGestureRecognizer : HybridPinchGestureRecognizerSpec(), Android
         span = spanOf(event)
         // From the second finger on, the scroll view must not take the touch.
         host.view.parent?.requestDisallowInterceptTouchEvent(true)
+        // Two fingers are never a press on a day, even before they move.
+        cancelBelow(host.view, event)
       }
       MotionEvent.ACTION_MOVE -> if (event.pointerCount >= 2 && span > 0f) {
         val now = spanOf(event)
