@@ -1,6 +1,8 @@
+import { useContext } from 'react'
 import { Image, View } from 'nitro-ui-renderer'
 import { tithiIllumination } from '../lib/lunar'
 import { MOON_FULL, MOON_SHADES } from './moonImages'
+import { SheetSettled } from './Sheet'
 import { DARK, LIGHT } from './theme'
 
 /**
@@ -15,9 +17,11 @@ export function MoonGlyph({ tithi, size, dark, sphere = false }: {
   dark: boolean
   sphere?: boolean
 }) {
+  // Android leaves an image unpainted that first loads while its sheet slides in; see Icon.
+  const settled = useContext(SheetSettled)
   if (sphere) {
     return (
-      <View layout={{ width: size, height: size }}>
+      <View key={settled} layout={{ width: size, height: size }}>
         <Image image={MOON_FULL} resizeMode="contain" layout={{ position: 'absolute', left: 0, top: 0, width: size, height: size }} />
         <Image image={MOON_SHADES[((tithi % 30) + 30) % 30]!} resizeMode="contain" layout={{ position: 'absolute', left: 0, top: 0, width: size, height: size }} />
       </View>
