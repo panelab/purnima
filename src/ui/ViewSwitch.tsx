@@ -18,6 +18,7 @@ export const VIEWS: readonly { value: CalView; icon: IconName; label: StringKey;
   { value: 'minimal', icon: 'calendar', label: 'viewMinimal', hint: 'viewMinimalHint' },
   { value: 'timeline', icon: 'layout-list', label: 'viewTimeline', hint: 'viewTimelineHint' },
   { value: 'lunar', icon: 'moon-stars', label: 'viewLunar', hint: 'viewLunarHint' },
+  { value: 'tithiGrid', icon: 'moon', label: 'viewTithiGrid', hint: 'viewTithiGridHint' },
 ]
 
 /** The header button for the calendar's mode: it shows the current mode and opens the choice of all of them. A long press goes straight to the next one. */
