@@ -86,7 +86,7 @@ for tithi in 0..<30 {
   // Elongation: 12 degrees per tithi, measured at the end of the tithi (Purnima = 180, Aunsi = 360).
   let e = Double(tithi + 1) * 12 * .pi / 180
   let L = (sin(e), 0.0, -cos(e))
-  let earthshine = 0.16 * (1 + cos(e)) / 2 / 1.9 // Earth's light on the night side: strongest at new moon, gone at full
+  let earthshine = (0.13 + 0.04 * (1 + cos(e)) / 2) / 1.9 // Earth's light on the night side, as in MoonGlobeRenderer
   var px = [UInt8](repeating: 0, count: size * size * 4)
   for j in 0..<size {
     for i in 0..<size {
@@ -109,7 +109,7 @@ let small = 96
 for tithi in 0..<30 {
   let e = Double(tithi + 1) * 12 * .pi / 180
   let L = (sin(e), 0.0, -cos(e))
-  let earthshine = 0.16 * (1 + cos(e)) / 2
+  let earthshine = 0.13 + 0.04 * (1 + cos(e)) / 2
   var px = [UInt8](repeating: 0, count: small * small * 4)
   for j in 0..<small {
     for i in 0..<small {
@@ -123,7 +123,7 @@ for tithi in 0..<30 {
           let z = sqrt(1 - rr)
           let (cr, cg, cb) = sample(0.5 + atan2(x, z) / (2 * .pi), 0.5 - asin(y) / .pi)
           let mu0 = x * L.0 + y * L.1 + z * L.2
-          let k = 1.9 * shade(mu0, z) + earthshine * 0.35
+          let k = 1.9 * shade(mu0, z) + earthshine
           let grey = 0.2126 * cr + 0.7152 * cg + 0.0722 * cb
           r += (0.85 * grey + 0.15 * cr) * k; g += (0.85 * grey + 0.15 * cg) * k; b += (0.85 * grey + 0.15 * cb) * k; n += 1; hit += 1
         }
