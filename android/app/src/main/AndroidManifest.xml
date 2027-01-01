@@ -4771,6 +4771,24 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/year" />
     </receiver>
+    <receiver android:name=".NepaliTithiWidget" android:label="आजको तिथि · Tithi" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="android.intent.action.DATE_CHANGED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/tithi" />
+    </receiver>
+    <receiver android:name=".EnglishTithiWidget" android:label="Today&apos;s tithi (English)" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="android.intent.action.DATE_CHANGED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/tithi_en" />
+    </receiver>
     <receiver android:name=".NepaliMonthWidget" android:label="नेपाली पात्रो · Nepali month" android:exported="false">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
