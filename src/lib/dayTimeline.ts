@@ -58,6 +58,29 @@ export function tithiDay(day: number): TithiDay {
   return out
 }
 
+/** Midnight to midnight in Nepal. */
+export function civilDay(day: number): { readonly start: number; readonly end: number } {
+  return { start: nationalInstant(day, 0), end: nationalInstant(day, 1440) }
+}
+
+/**
+ * The tithi to lead a day with. On the day itself it is the one running now, and before dawn that one
+ * still belongs to yesterday's sunrise. On any other day it is the one at sunrise, which names the day.
+ */
+export function tithiAt(day: number, now: number): { readonly main: Stretch; readonly live: boolean; readonly sunrise: Stretch; readonly later: readonly Stretch[] } {
+  const { stretches } = tithiDay(day)
+  const sunrise = stretches[0]!
+  const { start, end } = civilDay(day)
+  const running = now >= start && now < end
+    ? [...tithiDay(day - 1).stretches, ...stretches].find((s) => now >= s.start && now < s.end)
+    : undefined
+  const main = running ?? sunrise
+  const later = stretches.filter((s) => s.start >= main.end && s !== sunrise)
+  // Today always says what comes next, though it may begin after the next sunrise.
+  if (running !== undefined && later.length === 0 && sunrise.start < main.end) later.push(...tithiDay(day + 1).stretches.filter((s) => s.start >= main.end).slice(0, 1))
+  return { main, live: running !== undefined, sunrise, later }
+}
+
 /** Nakshatra, yoga and karana from sunrise to sunrise. */
 export function panchangLanes(day: number): Record<LaneLimb, readonly Stretch[]> {
   const hit = lanes.get(day)
