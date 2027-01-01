@@ -127,7 +127,7 @@ export interface Settings {
 
 const DEFAULTS: Settings = {
   onboarded: false,
-  lang: 'en', theme: 'system', palette: 'classic', occasionTheme: true, occasionPick: '', font: 'dm-sans', fontNe: 'same', textSize: 16, iconSet: 'tabler', iconSize: 90, primary: 'bs', weekStart: 0, weekend: [0, 6], weekFrom: DEFAULT_ORGS[0] ?? '',
+  lang: 'ne', theme: 'system', palette: 'classic', occasionTheme: true, occasionPick: '', font: 'dm-sans', fontNe: 'same', textSize: 16, iconSet: 'tabler', iconSize: 90, primary: 'bs', weekStart: 0, weekend: [0, 6], weekFrom: DEFAULT_ORGS[0] ?? '',
   calView: 'grid', gridZoom: 0, cells: DEFAULT_CELLS, timeline: DEFAULT_TIMELINE, dayBadge: 'off', celebrate: true, holidayAlerts: 'holidays', showRoutines: true, routineTab: null, dayDetails: false, fadePast: false, todayDesign: 'arc', saverTurn: 'auto', saverClock: true,
 }
 
@@ -138,6 +138,8 @@ function load(): Settings {
     const stored = JSON.parse(raw) as { -readonly [K in keyof Settings]?: Settings[K] }
     // An install from before the welcome has made its choices already.
     stored.onboarded ??= true
+    // New installs open in Nepali; one saved without a language was showing English.
+    stored.lang ??= 'en'
     // The grid became the first view for new installs; an install that never chose keeps the Day view.
     stored.calView ??= 'day'
     // Nepal's weekend is Saturday and Sunday. Installs still on the old Saturday-only default move
