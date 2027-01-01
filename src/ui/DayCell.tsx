@@ -43,7 +43,7 @@ export interface CellDeco {
 }
 
 /** A name's width in average letters. */
-function nameWidth(s: string): number {
+export function nameWidth(s: string): number {
   let w = 0
   // Vowel signs and joiners in Devanagari take no width of their own.
   for (const c of s.replace(/\p{M}/gu, '')) w += /[\u0900-\u097F]/.test(c) ? 1.25 : /[ijlftrI .()-]/.test(c) ? 0.5 : /[mwMW]/.test(c) ? 1.5 : /[A-Z]/.test(c) ? 1.2 : 1
