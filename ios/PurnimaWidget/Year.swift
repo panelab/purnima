@@ -242,55 +242,59 @@ struct MonthEntry: TimelineEntry {
     struct Cell { let number: String, other: String, tithi: String, off: Bool, today: Bool }
 
     let date: Date
-    let nepali: Bool
+    let bikram: Bool
+    let devanagari: Bool
     var title = ""
     var other = ""
     var foot = ""
     /// Blank before the 1st and after the last day, in whole weeks.
     var cells: [Cell?] = []
 
-    init(_ date: Date, nepali: Bool) {
+    init(_ date: Date, bikram: Bool, devanagari: Bool) {
         self.date = date
-        self.nepali = nepali
-        let num = { (v: Int) in nepali ? digits(v) : String(v) }
+        self.bikram = bikram
+        self.devanagari = devanagari
+        let num = { (v: Int) in devanagari ? digits(v) : String(v) }
         let today = Int(floor((date.timeIntervalSince1970 + Double(calendar.timeZone.secondsFromGMT(for: date))) / 86400))
-        guard let table = MonthTable.shared, let bikram = table.bikram(today) else { return }
-        let month = nepali ? bikram : gregorian(today)
+        guard let table = MonthTable.shared, let bikramSpan = table.bikram(today) else { return }
+        let month = bikram ? bikramSpan : gregorian(today)
         let last = month.first + month.length - 1
-        title = "\((nepali ? nepaliMonths : gregorianMonths)[month.month]) \(num(month.year))"
-        if let a = nepali ? gregorian(month.first) : table.bikram(month.first), let b = nepali ? gregorian(last) : table.bikram(last) {
-            let names = nepali ? nepaliGregorianMonths : months
+        let titleNames = bikram ? (devanagari ? nepaliMonths : months) : gregorianMonths
+        title = "\(titleNames[month.month]) \(num(month.year))"
+        if let a = bikram ? gregorian(month.first) : table.bikram(month.first), let b = bikram ? gregorian(last) : table.bikram(last) {
+            let names = bikram ? (devanagari ? nepaliGregorianMonths : gregorianMonths) : months
             other = "\(names[a.month])\(a.year == b.year ? "" : " " + num(a.year)) / \(names[b.month]) \(num(b.year))"
         }
         let lead = ((month.first + 4) % 7 + 7) % 7
         cells = Array(repeating: nil, count: lead)
         for day in month.first...last {
-            let far = nepali ? gregorian(day) : table.bikram(day)
+            let far = bikram ? gregorian(day) : table.bikram(day)
             cells.append(Cell(number: num(day - month.first + 1), other: far.map { num(day - $0.first + 1) } ?? "",
-                              tithi: table.tithi(on: day).map { tithiName($0, nepali) } ?? "",
+                              tithi: table.tithi(on: day).map { tithiName($0, devanagari) } ?? "",
                               off: cells.count % 7 == 0 || cells.count % 7 == 6 || table.holidays[day] != nil, today: day == today))
         }
         while cells.count % 7 != 0 { cells.append(nil) }
 
         var parts: [String] = []
         if let t = table.tithi(on: today) {
-            let paksha = t == 14 || t == 29 ? "" : (t < 15 ? (nepali ? "शुक्ल " : "Shukla ") : (nepali ? "कृष्ण " : "Krishna "))
-            parts.append((nepali ? "आज " : "Today, ") + paksha + tithiName(t, nepali))
+            let paksha = t == 14 || t == 29 ? "" : (t < 15 ? (devanagari ? "शुक्ल " : "Shukla ") : (devanagari ? "कृष्ण " : "Krishna "))
+            parts.append((devanagari ? "आज " : "Today, ") + paksha + tithiName(t, devanagari))
         }
         if let day = (today...last).first(where: { table.holidays[$0] != nil }), let h = table.holidays[day] {
-            parts.append((day == today ? "" : num(day - month.first + 1) + " ") + (nepali ? h.ne : h.en))
+            parts.append((day == today ? "" : num(day - month.first + 1) + " ") + (devanagari ? h.ne : h.en))
         }
         foot = parts.joined(separator: "  ·  ")
     }
 }
 
 struct MonthDays: TimelineProvider {
-    let nepali: Bool
-    func placeholder(in context: Context) -> MonthEntry { MonthEntry(.now, nepali: nepali) }
-    func getSnapshot(in context: Context, completion: @escaping (MonthEntry) -> Void) { completion(MonthEntry(.now, nepali: nepali)) }
+    let bikram: Bool
+    let devanagari: Bool
+    func placeholder(in context: Context) -> MonthEntry { MonthEntry(.now, bikram: bikram, devanagari: devanagari) }
+    func getSnapshot(in context: Context, completion: @escaping (MonthEntry) -> Void) { completion(MonthEntry(.now, bikram: bikram, devanagari: devanagari)) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<MonthEntry>) -> Void) {
         let start = calendar.startOfDay(for: .now)
-        let days = (0..<8).map { MonthEntry(calendar.date(byAdding: .day, value: $0, to: start)!, nepali: nepali) }
+        let days = (0..<8).map { MonthEntry(calendar.date(byAdding: .day, value: $0, to: start)!, bikram: bikram, devanagari: devanagari) }
         completion(Timeline(entries: days, policy: .atEnd))
     }
 }
@@ -302,7 +306,7 @@ struct MonthView: View {
     private var red: Color { scheme == .dark ? Color(red: 1, green: 0.48, blue: 0.52) : Color(red: 0.78, green: 0.06, blue: 0.18) }
     private var accent: Color { scheme == .dark ? Color(red: 0.23, green: 0.44, blue: 0.95) : Color(red: 0.11, green: 0.31, blue: 0.85) }
     private var week: [String] {
-        month.nepali ? ["आइत", "सोम", "मंगल", "बुध", "बिहि", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        month.devanagari ? ["आइत", "सोम", "मंगल", "बुध", "बिहि", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     }
 
     private func dayCell(_ cell: MonthEntry.Cell) -> some View {
@@ -349,8 +353,8 @@ struct MonthView: View {
     }
 }
 
-private func monthConfiguration(_ kind: String, nepali: Bool, _ title: String, _ summary: String) -> some WidgetConfiguration {
-    StaticConfiguration(kind: kind, provider: MonthDays(nepali: nepali)) { MonthView(month: $0) }
+private func monthConfiguration(_ kind: String, bikram: Bool, devanagari: Bool, _ title: String, _ summary: String) -> some WidgetConfiguration {
+    StaticConfiguration(kind: kind, provider: MonthDays(bikram: bikram, devanagari: devanagari)) { MonthView(month: $0) }
         .configurationDisplayName(title)
         .description(summary)
         .supportedFamilies([.systemLarge])
@@ -358,13 +362,13 @@ private func monthConfiguration(_ kind: String, nepali: Bool, _ title: String, _
 
 struct NepaliMonthWidget: Widget {
     var body: some WidgetConfiguration {
-        monthConfiguration("PurnimaNepaliMonth", nepali: true, "नेपाली पात्रो · Nepali month", "तिथि र बिदासहित पूरा महिना।")
+        monthConfiguration("PurnimaNepaliMonth", bikram: true, devanagari: true, "नेपाली पात्रो · Nepali month", "तिथि र बिदासहित पूरा महिना।")
     }
 }
 
 struct EnglishMonthWidget: Widget {
     var body: some WidgetConfiguration {
-        monthConfiguration("PurnimaEnglishMonth", nepali: false, "English month", "The whole month with tithis and holidays.")
+        monthConfiguration("PurnimaEnglishMonth", bikram: false, devanagari: false, "English month", "The whole month with tithis and holidays.")
     }
 }
 
