@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tithi_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:gravity="center_vertical" android:background="@drawable/widget_page" android:padding="14dp">
+    <ImageView android:id="@+id/tithi_moon" android:layout_width="48dp" android:layout_height="48dp" android:scaleType="fitCenter" />
+    <TextView android:id="@+id/tithi_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end"
+            android:textSize="11dp" android:textColor="@color/primary_text" />
+    <TextView android:id="@+id/tithi_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+            android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end"
+            android:textSize="21dp" android:textColor="@color/foreground" />
+    <TextView android:id="@+id/tithi_paksha" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+            android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end"
+            android:textSize="12dp" android:textColor="@color/secondary" />
+    <TextView android:id="@+id/tithi_until" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+            android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end"
+            android:textSize="12dp" android:textColor="@color/foreground" />
+    <ProgressBar android:id="@+id/tithi_bar" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="6dp"
+        android:layout_marginTop="8dp" android:max="1000" android:progressDrawable="@drawable/widget_progress" />
+</LinearLayout>
