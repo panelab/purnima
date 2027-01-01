@@ -262,8 +262,9 @@ final class MoonGlobeSceneView: SCNView, UIGestureRecognizerDelegate {
     material.setValue(NSValue(scnVector3: SCNVector3(l.x, l.y, l.z)), forKey: "moonLight")
     let axis = globe.simdOrientation.act(SIMD3<Float>(0, 1, 0))
     material.setValue(NSValue(scnVector3: SCNVector3(axis.x, axis.y, axis.z)), forKey: "moonAxis")
-    // Earthshine follows Earth's phase seen from the moon: brightest at new moon, gone at full.
-    material.setValue(NSNumber(value: 0.16 * (1 + cos(e)) / 2), forKey: "moonEarthshine")
+    // Earthshine follows Earth's phase seen from the moon, brightest at new moon. I keep it well above the
+    // real thing at every phase, so the night side still reads as the moon and never melts into a dark screen.
+    material.setValue(NSNumber(value: 0.13 + 0.04 * (1 + cos(e)) / 2), forKey: "moonEarthshine")
   }
 
   private func applyRotation() {
