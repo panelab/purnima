@@ -4,8 +4,8 @@
  * these rows.
  */
 
-import { useContext } from 'react'
-import { View } from 'nitro-ui-renderer'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { List, ListDataSource, View, type ListItem, type ListRenderers } from 'nitro-ui-renderer'
 import { tithiName } from '../lib/astro'
 import { dayToAd, dayToBs, todayDay, weekday } from '../lib/bs'
 import { festivalIcon } from '../lib/festivalIcons'
@@ -15,13 +15,13 @@ import type { MonthModel } from '../lib/month'
 import { useSettings } from '../state/settings'
 import { orgProfile } from '../state/sync'
 import { clearDaysWithUndo, markIdOf, type MarkRun } from '../state/marks'
-import { IconButton, Separator } from './components'
+import { Chip, IconButton, Separator } from './components'
 import { PAST_FADE } from './DayCell'
 import { EventMark } from './EventMark'
 import type { IconName } from './Icon'
 import { MarkGlyph } from './Marks'
 import { Pressable } from './Pressable'
-import { T, TypeContext } from './T'
+import { T } from './T'
 import { useTheme } from './theme'
 
 /** `event` is a followed organisation's event that is not a day off; `mine` is a day I marked. */
@@ -82,7 +82,7 @@ export const FILTERS: readonly { value: Filter; label: 'searchAll' | 'glanceMine
   { value: 'moon', label: 'glanceMoon' },
 ]
 
-/** The filters on one track that fits the screen: each takes the room its word needs, so none hides off the edge. */
+/** The filters as a row of chips, or as a column beside the list on a wide screen. */
 export function FilterBar({ value, onChange, lang, column = false }: { value: Filter; onChange: (f: Filter) => void; lang: Lang; /** One under the other, beside the list. */ column?: boolean }) {
   const t = useTheme()
   if (column) {
@@ -100,27 +100,50 @@ export function FilterBar({ value, onChange, lang, column = false }: { value: Fi
       </View>
     )
   }
-  return <View layout={{ marginTop: 14 }}><FilterTrack options={FILTERS} value={value} onChange={onChange} lang={lang} /></View>
+  return <View layout={{ marginTop: 14 }}><FilterChips options={FILTERS} value={value} onChange={onChange} lang={lang} /></View>
 }
 
-/** One track of choices across the page, each as wide as its word needs. */
-export function FilterTrack<V extends string>({ options, value, onChange, lang }: { options: readonly { value: V; label: StringKey }[]; value: V; onChange: (v: V) => void; lang: Lang }) {
-  const t = useTheme()
-  // Text here stops growing at 1.1: six words share one line.
-  const { scale } = useContext(TypeContext)
-  return (
-    <View layout={{ flexDirection: 'row', marginHorizontal: 16, padding: 4 }} style={{ background: t.groupedCard, cornerRadius: 22 }}>
-      {options.map((f) => {
-        const on = f.value === value
-        return (
-          <Pressable key={f.value} onPress={() => { if (!on) onChange(f.value) }} haptic="selection" pressScale={0.95}
-            layout={{ flexGrow: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}
-            style={{ background: on ? t.foreground : undefined, cornerRadius: 18 }}>
-            <T size={13 * Math.min(1, 1.1 / scale)} weight="semibold" maxScale={1.05} color={on ? t.screen : t.secondary} numberOfLines={1}>{tr(f.label, lang)}</T>
-          </Pressable>
-        )
-      })}
+type ChipRows = {
+  chip: {
+    readonly label: string
+    readonly on: boolean
+    /** Stable for the row's life, so a chip always calls the live handler. */
+    readonly pick: { current: (key: string) => void }
+  }
+}
+
+const chipRenderers: ListRenderers<ChipRows> = {
+  chip: ({ item }) => (
+    <View layout={{ paddingRight: 8 }}>
+      <Chip compact label={item.data.label} active={item.data.on} onPress={() => item.data.pick.current(item.key)} />
     </View>
+  ),
+}
+
+/** One row of chips that scrolls sideways, edge to edge. The chosen one is kept in the middle, so the next ones come into view. */
+export function FilterChips<V extends string>({ options, value, onChange, lang }: { options: readonly { value: V; label: StringKey }[]; value: V; onChange: (v: V) => void; lang: Lang }) {
+  const pick = useRef((_key: string) => {})
+  pick.current = (key) => { if (key !== value) onChange(key as V) }
+  const build = (): ListItem<ChipRows>[] => options.map((o) => ({ type: 'chip', key: o.value, data: { label: tr(o.label, lang), on: o.value === value, pick } }))
+  // Filled at creation, so the first frame already shows the chips.
+  const [source] = useState(() => {
+    const s = new ListDataSource<ChipRows>({ isContentEqualByType: { chip: (a, b) => a.data.on === b.data.on && a.data.label === b.data.label } })
+    s.replaceData(build())
+    return s
+  })
+  useLayoutEffect(() => {
+    source.replaceData(build())
+  }, [source, options, value, lang])
+  return (
+    <List
+      dataSource={source}
+      renderers={chipRenderers}
+      horizontal
+      anchorItem={{ type: 'chip', key: value, alignment: 0.5 }}
+      layout={{ flex: 0, height: 40 }}
+      contentPadding={{ left: 16, right: 8 }}
+      showsHorizontalScrollIndicator={false}
+    />
   )
 }
 

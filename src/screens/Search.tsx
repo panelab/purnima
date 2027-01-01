@@ -24,7 +24,7 @@ import { Empty, Header, IconButton, KeyboardDismissLayer, Page } from '../ui/com
 import { EventMark } from '../ui/EventMark'
 import { festivalIcon } from '../lib/festivalIcons'
 import { Icon, type IconName } from '../ui/Icon'
-import { FilterTrack } from '../ui/MonthGlance'
+import { FilterChips } from '../ui/MonthGlance'
 import { Pressable } from '../ui/Pressable'
 import { T } from '../ui/T'
 import { DARK, LIGHT, useTheme } from '../ui/theme'
@@ -263,7 +263,7 @@ export function SearchScreen() {
           <IconButton icon="clock" size={44} iconSize={22} keepKeyboard haptic="light" color={past ? t.onPrimary : t.iconMuted} background={past ? t.primary : undefined} onPress={() => setPast(!past)} />
         </View>
       </View>
-      <FilterTrack options={KINDS} value={kind} onChange={setKind} lang={lang} />
+      <FilterChips options={KINDS} value={kind} onChange={setKind} lang={lang} />
       <View layout={{ flex: 1 }}>
         <List dataSource={source} renderers={renderers} layout={{ flex: 1 }} contentPadding={{ bottom: 24 }} showsVerticalScrollIndicator={false} />
         <KeyboardDismissLayer />
