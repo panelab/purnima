@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { adToDay, bsToDay } from '../src/lib/bs'
 import { contrast, inkOn } from '../src/lib/contrast'
-import { LANES, hourLabel, nepalTime, panchangLanes, sunTimes, tithiDay, type Stretch } from '../src/lib/dayTimeline'
+import { LANES, hourLabel, nepalTime, panchangLanes, sunTimes, tithiAt, tithiDay, type Stretch } from '../src/lib/dayTimeline'
 import { OCCASIONS } from '../src/lib/occasions'
 
 /** The stretches fill the bar from sunrise to sunrise with no gap or overlap. */
@@ -52,4 +52,27 @@ test('every occasion theme reads: text on its accent, and its accent as text', (
 test('sunrise is the Panchang one in Nepal time until a location is known', () => {
   const day = bsToDay(2083, 9, 16)
   expect(sunTimes(day, 'en')).toEqual({ rise: '6:56 AM', set: '5:17 PM' })
+})
+
+test('the tithi card leads with the one running now, and with the sunrise one on another day', () => {
+  const day = adToDay(2027, 1, 1)
+  const at = (d: number, h: number, m = 0) => Date.UTC(1970, 0, 1 + d, h, m) - 345 * 60000
+  const read = (now: number) => {
+    const { main, live, sunrise, later } = tithiAt(day, now)
+    return [main.index, live, sunrise.index, later.map((s) => s.index)]
+  }
+  // Navami at sunrise until 5:15 PM, then Dashami until 5:30 PM the next day.
+  expect(read(at(day, 18, 50))).toEqual([24, true, 23, [25]])
+  expect(read(at(day, 12))).toEqual([23, true, 23, [24]])
+  expect(read(at(day + 5, 12))).toEqual([23, false, 23, [24]])
+  // Every minute of a day has a running tithi, before dawn too, and what follows starts after it.
+  for (let d = adToDay(2026, 1, 1); d < adToDay(2027, 1, 1); d++) {
+    for (const h of [0, 4, 7, 15, 23]) {
+      const now = at(d, h)
+      const { main, live, sunrise, later } = tithiAt(d, now)
+      expect(live && main.start <= now && now < main.end).toBe(true)
+      expect(later.every((s) => s.start >= main.end)).toBe(true)
+      expect(later.length > 0 || sunrise.start >= main.end).toBe(true)
+    }
+  }
 })
