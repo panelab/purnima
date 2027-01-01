@@ -737,7 +737,7 @@ function MonthScreen() {
   const edges = (
     <>
       {/* A neighbouring column stops at the margin instead of showing a sliver of itself. */}
-      {zoom > 0 && (['left', 'right'] as const).map((side) => (
+      {(['left', 'right'] as const).map((side) => (
         <View key={side} isUserInteractionEnabled={false} layout={{ position: 'absolute', top: 0, bottom: 0, width: EDGE, [side]: 0 }} style={{ background: t.screen }} />
       ))}
     </>
