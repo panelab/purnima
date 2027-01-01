@@ -41,7 +41,7 @@ import { Timeline, type Landing } from './Timeline'
 import { TodayView } from './TodayView'
 import { LunarView } from './LunarView'
 import { MinimalView } from './MinimalView'
-import { openDayActions } from '../ui/DayActions'
+import { markFrom, openDayActions } from '../ui/DayActions'
 import { DaySky } from '../ui/DaySky'
 import { openDateConverter } from '../ui/DateConverter'
 import { ViewButton } from '../ui/ViewSwitch'
@@ -878,7 +878,7 @@ function DayDetail({
             <Separator inset={74} />
           </>
         )}
-        <Row label={tr('markDays', lang)} icon="pencil" iconColor={t.foreground} iconBackground="#00000000" onPress={startMarking} />
+        <Row label={tr('markDays', lang)} icon="pencil" iconColor={t.foreground} iconBackground="#00000000" onPress={() => (getSettings().calView === 'grid' ? startMarking() : markFrom(day))} />
       </Section>
     </View>
   )
