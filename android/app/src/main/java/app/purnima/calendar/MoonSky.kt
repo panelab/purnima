@@ -130,8 +130,9 @@ object MoonSky {
         val el = (shadeAngleDeg * D2R).toFloat()
         val lx = sin(el)
         val lz = -cos(el)
-        // Earthshine follows Earth's phase seen from the moon: brightest at new moon, gone at full.
-        val earthshine = .16f * (1 + cos(el)) / 2
+        // Earthshine follows Earth's phase seen from the moon, brightest at new moon. I keep it well above the
+        // real thing at every phase, so the night side still reads as the moon and never melts into a dark screen.
+        val earthshine = .13f + .04f * (1 + cos(el)) / 2
         val sub = floatArrayOf(.25f, .75f)
         for (py in 0 until size) for (px in 0 until size) {
             var covered = 0
