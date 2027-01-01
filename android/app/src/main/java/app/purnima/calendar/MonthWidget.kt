@@ -12,6 +12,9 @@ import java.time.LocalDate
 /** The Bikram Sambat month in Nepali, with the English date small under each day. */
 class NepaliMonthWidget : MonthWidget(bikram = true, devanagari = true)
 
+/** The Bikram Sambat month in English, with the English date small under each day. */
+class NepaliEnglishMonthWidget : MonthWidget(bikram = true, devanagari = false)
+
 /** The English month, with the Bikram Sambat date small under each day. */
 class EnglishMonthWidget : MonthWidget(bikram = false, devanagari = false)
 
