@@ -1,0 +1,23 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:gravity="center_vertical" android:background="@drawable/widget_page" android:padding="18dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="12dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:text="Friday, Poush 17"
+            android:textSize="12dp" android:textColor="@color/primary_text" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:text="Dashami"
+            android:textSize="27dp" android:textColor="@color/foreground" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="Krishna paksha · 10/15"
+            android:textSize="13dp" android:textColor="@color/secondary" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:text="Until tomorrow, 5:30 PM"
+            android:textSize="14dp" android:textColor="@color/foreground" />
+        </LinearLayout>
+        <ImageView android:layout_width="78dp" android:layout_height="78dp" android:scaleType="fitCenter" android:src="@drawable/tithi_moon" />
+    </LinearLayout>
+    <ProgressBar style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="6dp"
+        android:layout_marginTop="10dp" android:max="1000" android:progress="420" android:progressDrawable="@drawable/widget_progress" />
+</LinearLayout>
