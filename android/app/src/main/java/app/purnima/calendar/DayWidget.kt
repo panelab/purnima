@@ -22,6 +22,9 @@ abstract class DayWidget : AppWidgetProvider() {
     /** The day changed, or the clock did. */
     protected open fun onNewDay(context: Context, ids: IntArray) {}
 
+    /** When it should be drawn again before the day is out, if it shows something that changes sooner. */
+    protected open fun nextChange(context: Context): Long? = null
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { update(context, manager, it) }
         scheduleMidnight(context)
@@ -35,7 +38,7 @@ abstract class DayWidget : AppWidgetProvider() {
      * The turn of the day. Android 8+ no longer delivers DATE_CHANGED to manifest receivers, so the
      * widget only redrew on its hourly update and could show yesterday for up to an hour. An exact
      * alarm one second past local midnight, aimed at this widget class, redraws it on time; each
-     * redraw sets the next one.
+     * redraw sets the next one. A widget with a `nextChange` of its own gets the alarm for that if it is sooner.
      */
     private fun midnightIntent(context: Context): PendingIntent =
         PendingIntent.getBroadcast(context, javaClass.name.hashCode(), Intent(context, javaClass).setAction(ACTION_MIDNIGHT),
@@ -43,7 +46,8 @@ abstract class DayWidget : AppWidgetProvider() {
 
     private fun scheduleMidnight(context: Context) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val at = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() + 1_000
+        val midnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() + 1_000
+        val at = minOf(midnight, nextChange(context)?.plus(1_000) ?: midnight)
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S || am.canScheduleExactAlarms()) {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC, at, midnightIntent(context))
         } else {
