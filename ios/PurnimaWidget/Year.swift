@@ -366,6 +366,12 @@ struct NepaliMonthWidget: Widget {
     }
 }
 
+struct NepaliEnglishMonthWidget: Widget {
+    var body: some WidgetConfiguration {
+        monthConfiguration("PurnimaNepaliEnglishMonth", bikram: true, devanagari: false, "Nepali month (English)", "The Bikram Sambat month in English with tithis and holidays.")
+    }
+}
+
 struct EnglishMonthWidget: Widget {
     var body: some WidgetConfiguration {
         monthConfiguration("PurnimaEnglishMonth", bikram: false, devanagari: false, "English month", "The whole month with tithis and holidays.")
@@ -379,6 +385,7 @@ struct PurnimaWidgets: WidgetBundle {
         EnglishWidget()
         PurnimaWidget()
         NepaliMonthWidget()
+        NepaliEnglishMonthWidget()
         EnglishMonthWidget()
     }
 }
