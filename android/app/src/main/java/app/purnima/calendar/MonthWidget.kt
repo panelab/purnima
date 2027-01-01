@@ -10,19 +10,19 @@ import android.widget.RemoteViews
 import java.time.LocalDate
 
 /** The Bikram Sambat month in Nepali, with the English date small under each day. */
-class NepaliMonthWidget : MonthWidget(true)
+class NepaliMonthWidget : MonthWidget(bikram = true, devanagari = true)
 
 /** The English month, with the Bikram Sambat date small under each day. */
-class EnglishMonthWidget : MonthWidget(false)
+class EnglishMonthWidget : MonthWidget(bikram = false, devanagari = false)
 
 /**
  * A whole month on the home screen. The text is real TextViews, so the launcher draws it sharp at any
  * size and picks the light or dark colours itself. The arrows turn the month; a new day turns it back.
  */
-abstract class MonthWidget(private val nepali: Boolean) : DayWidget() {
-    private companion object {
-        const val ACTION_TURN = "app.purnima.calendar.WIDGET_TURN"
-        const val EXTRA_TO = "to"
+abstract class MonthWidget(private val bikram: Boolean, private val devanagari: Boolean) : DayWidget() {
+    companion object {
+        private const val ACTION_TURN = "app.purnima.calendar.WIDGET_TURN"
+        private const val EXTRA_TO = "to"
         val BS_NE = "बैशाख जेठ असार साउन भदौ असोज कात्तिक मंसिर पुस माघ फागुन चैत".split(" ")
         val BS_EN = "Baisakh Jestha Asar Shrawan Bhadra Asoj Kartik Mangsir Poush Magh Falgun Chaitra".split(" ")
         val AD_NE = "जनवरी फेब्रुअरी मार्च अप्रिल मे जुन जुलाई अगस्ट सेप्टेम्बर अक्टोबर नोभेम्बर डिसेम्बर".split(" ")
@@ -36,16 +36,18 @@ abstract class MonthWidget(private val nepali: Boolean) : DayWidget() {
         fun calendar(context: Context): WidgetCalendar = calendar ?: WidgetCalendar(
             context.resources.openRawResource(R.raw.months).bufferedReader().use { it.readLines() }).also { calendar = it }
 
-        fun turns(context: Context) = context.getSharedPreferences("month_widgets", Context.MODE_PRIVATE)
+        fun tithiName(tithi: Int, devanagari: Boolean) = when (tithi) {
+            14 -> if (devanagari) "पूर्णिमा" else "Purnima"
+            29 -> if (devanagari) "औंसी" else "Aunsi"
+            else -> (if (devanagari) TITHI_NE else TITHI_EN)[tithi % 15]
+        }
+
+        private fun turns(context: Context) = context.getSharedPreferences("month_widgets", Context.MODE_PRIVATE)
     }
 
-    private fun num(value: Int) = if (nepali) value.toString().map { "०१२३४५६७८९"[it.digitToInt()] }.joinToString("") else value.toString()
-    private fun tithiName(tithi: Int) = when (tithi) {
-        14 -> if (nepali) "पूर्णिमा" else "Purnima"
-        29 -> if (nepali) "औंसी" else "Aunsi"
-        else -> (if (nepali) TITHI_NE else TITHI_EN)[tithi % 15]
-    }
-    private fun paksha(tithi: Int) = if (tithi < 15) (if (nepali) "शुक्ल" else "Shukla") else (if (nepali) "कृष्ण" else "Krishna")
+    private fun num(value: Int) = if (devanagari) value.toString().map { "०१२३४५६७८९"[it.digitToInt()] }.joinToString("") else value.toString()
+    private fun tithiName(tithi: Int) = tithiName(tithi, devanagari)
+    private fun paksha(tithi: Int) = if (tithi < 15) (if (devanagari) "शुक्ल" else "Shukla") else (if (devanagari) "कृष्ण" else "Krishna")
 
     override fun onNewDay(context: Context, ids: IntArray) = forget(context, ids)
     override fun onDeleted(context: Context, ids: IntArray) = forget(context, ids)
@@ -69,7 +71,7 @@ abstract class MonthWidget(private val nepali: Boolean) : DayWidget() {
         val data = calendar(context)
         val today = LocalDate.now().toEpochDay()
         val offset = turns(context).getInt("$id", 0)
-        val at = { by: Int -> if (nepali) data.bsMonth(today, by) else data.adMonth(today, by) }
+        val at = { by: Int -> if (bikram) data.bsMonth(today, by) else data.adMonth(today, by) }
         val month = at(offset) ?: at(0) ?: return
         val last = month.first + month.length - 1
         val lead = WidgetCalendar.weekday(month.first)
@@ -81,11 +83,11 @@ abstract class MonthWidget(private val nepali: Boolean) : DayWidget() {
         val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 360
         val row = (height - 104f) / rows
         val withOther = row >= 30
-        val withTithi = row >= 46 && width >= if (nepali) 220 else 300
+        val withTithi = row >= 46 && width >= if (devanagari) 220 else 300
         val big = (row * if (withTithi) 0.32f else 0.42f).coerceIn(11f, 19f)
 
         val views = RemoteViews(context.packageName, R.layout.month)
-        views.setTextViewText(R.id.month_title, "${name(month, nepali)} ${num(month.year)}")
+        views.setTextViewText(R.id.month_title, "${name(month)} ${num(month.year)}")
         views.setTextViewText(R.id.month_other, otherMonths(data, month.first, last))
         val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         views.setOnClickPendingIntent(R.id.month_root, open)
@@ -96,11 +98,11 @@ abstract class MonthWidget(private val nepali: Boolean) : DayWidget() {
             views.setViewVisibility(arrow, if (there) View.VISIBLE else View.INVISIBLE)
             if (there) views.setOnClickPendingIntent(arrow, turn(context, id, offset + step, if (step < 0) 1 else 2))
         }
-        views.setContentDescription(R.id.month_back, if (nepali) "अघिल्लो महिना" else "Previous month")
-        views.setContentDescription(R.id.month_next, if (nepali) "अर्को महिना" else "Next month")
+        views.setContentDescription(R.id.month_back, if (devanagari) "अघिल्लो महिना" else "Previous month")
+        views.setContentDescription(R.id.month_next, if (devanagari) "अर्को महिना" else "Next month")
 
         views.removeAllViews(R.id.month_week)
-        for ((i, day) in (if (nepali) WEEK_NE else WEEK_EN).withIndex()) {
+        for ((i, day) in (if (devanagari) WEEK_NE else WEEK_EN).withIndex()) {
             views.addView(R.id.month_week, RemoteViews(context.packageName, if (i == 0 || i == 6) R.layout.month_weekday_off else R.layout.month_weekday)
                 .apply { setTextViewText(R.id.weekday, day) })
         }
@@ -126,8 +128,8 @@ abstract class MonthWidget(private val nepali: Boolean) : DayWidget() {
                 cell.setViewVisibility(R.id.day_other, if (withOther) View.VISIBLE else View.GONE)
                 cell.setTextViewText(R.id.day_tithi, tithi ?: "")
                 cell.setViewVisibility(R.id.day_tithi, if (withTithi) View.VISIBLE else View.GONE)
-                cell.setContentDescription(R.id.day, listOfNotNull("${name(month, nepali)} ${num(number)}", tithi,
-                    holiday?.let { if (nepali) it.ne else it.en }).joinToString(", "))
+                cell.setContentDescription(R.id.day, listOfNotNull("${name(month)} ${num(number)}", tithi,
+                    holiday?.let { if (devanagari) it.ne else it.en }).joinToString(", "))
                 line.addView(R.id.month_row, cell)
             }
             views.addView(R.id.month_grid, line)
@@ -137,27 +139,35 @@ abstract class MonthWidget(private val nepali: Boolean) : DayWidget() {
         manager.updateAppWidget(id, views)
     }
 
-    private fun name(m: WidgetMonth, bs: Boolean) = (if (bs) BS_NE else AD_EN)[m.month]
+    private fun name(m: WidgetMonth) = when {
+        bikram && devanagari -> BS_NE[m.month]
+        bikram -> BS_EN[m.month]
+        else -> AD_EN[m.month]
+    }
 
     /** The two months of the other calendar this one runs over. */
     private fun otherMonths(data: WidgetCalendar, first: Long, last: Long): String {
-        val a = (if (nepali) data.adMonth(first) else data.bsMonth(first)) ?: return ""
-        val b = (if (nepali) data.adMonth(last) else data.bsMonth(last)) ?: return ""
-        val names = if (nepali) AD_NE else BS_EN
+        val a = (if (bikram) data.adMonth(first) else data.bsMonth(first)) ?: return ""
+        val b = (if (bikram) data.adMonth(last) else data.bsMonth(last)) ?: return ""
+        val names = when {
+            bikram && devanagari -> AD_NE
+            bikram -> AD_EN
+            else -> BS_EN
+        }
         return "${names[a.month]}${if (a.year != b.year) " ${num(a.year)}" else ""} / ${names[b.month]} ${num(b.year)}"
     }
 
     private fun otherDay(data: WidgetCalendar, day: Long): Int? =
-        (if (nepali) data.adMonth(day) else data.bsMonth(day))?.let { (day - it.first).toInt() + 1 }
+        (if (bikram) data.adMonth(day) else data.bsMonth(day))?.let { (day - it.first).toInt() + 1 }
 
     /** Today's tithi, then the next public holiday this month; on another month, its first one. */
     private fun foot(data: WidgetCalendar, month: WidgetMonth, today: Long?): String {
         val tithi = today?.let(data::tithi)?.let { if (it == 14 || it == 29) tithiName(it) else "${paksha(it)} ${tithiName(it)}" }
-        val now = tithi?.let { if (nepali) "आज $it" else "Today, $it" }
+        val now = tithi?.let { if (devanagari) "आज $it" else "Today, $it" }
         val next = ((today ?: month.first) until month.first + month.length).firstOrNull { data.holiday(it) != null }
         val holiday = next?.let {
             val h = data.holiday(it)!!
-            val label = if (nepali) h.ne else h.en
+            val label = if (devanagari) h.ne else h.en
             if (it == today) label else "${num((it - month.first).toInt() + 1)} $label"
         }
         return listOfNotNull(now, holiday).joinToString("  ·  ")
