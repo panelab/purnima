@@ -222,8 +222,8 @@ const STRINGS = {
   iconFailed: { en: 'Could not change the app icon.', ne: 'एप आइकन परिवर्तन गर्न सकिएन।' },
   yearWidget: { en: 'Home screen widgets', ne: 'होम स्क्रिन विजेट' },
   yearWidgetHelp: {
-    en: 'Touch and hold the Home Screen, open the widget picker and search for Purnima. Nepali month (in नेपाली or English) and English month show the whole calendar. Nepali, English and Today show only the date.',
-    ne: 'होम स्क्रिन थिचिराखेर विजेट सूचीमा Purnima खोज्नुहोस्। नेपाली पात्रो (नेपाली वा English) र English month मा पूरा महिना देखिन्छ। नेपाली, English र Today मा मिति मात्र देखिन्छ।',
+    en: 'Touch and hold the Home Screen, open the widget picker and search for Purnima. Nepali month (in नेपाली or English) and English month show the whole calendar. Tithi shows the one running now and when it ends. Nepali, English and Today show only the date.',
+    ne: 'होम स्क्रिन थिचिराखेर विजेट सूचीमा Purnima खोज्नुहोस्। नेपाली पात्रो (नेपाली वा English) र English month मा पूरा महिना देखिन्छ। तिथि विजेटमा अहिलेको तिथि र कहिलेसम्म भन्ने देखिन्छ। नेपाली, English र Today मा मिति मात्र देखिन्छ।',
   },
   yearWallpaper: { en: 'Year wallpapers', ne: 'वार्षिक वालपेपर' },
   setWallpaper: { en: 'Set live wallpaper', ne: 'लाइभ वालपेपर राख्नुहोस्' },
