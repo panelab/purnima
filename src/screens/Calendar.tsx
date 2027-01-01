@@ -219,7 +219,12 @@ function MonthScreen() {
   const type = useContext(TypeContext)
   const grid = useMemo(() => new GridZoom(), [])
   grid.onLevel = setZoom
-  grid.onRest = (z) => updateSettings({ gridZoom: z })
+  // Kept once the grid has come to rest: a settings change redraws much of the app.
+  const keepZoom = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  grid.onRest = (z) => {
+    clearTimeout(keepZoom.current)
+    keepZoom.current = setTimeout(() => updateSettings({ gridZoom: z }), 500)
+  }
   const rows = model.cells.length / 7
   const tiles = useMemo(() => ZOOMS.map((z, i) => {
     const width = (gridWidth - 2 * EDGE) / z.columns
