@@ -23,6 +23,10 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 export class GridZoom {
   readonly pinch = new PinchGestureRecognizer()
   sheet: ViewRef | null = null
+  /** The tiles drawn for each zoom. */
+  readonly sheets: (ViewRef | null)[] = []
+  /** Brings a hidden sheet up to date before it shows. */
+  readonly flush: ((() => void) | undefined)[] = []
   /** The weekday names over the columns. */
   readonly labels: (ViewRef | null)[] = []
   /** Everything under the grid. */
