@@ -9,7 +9,7 @@
  * - Quiet refresh: coming to the foreground syncs when the last one is over 15 minutes old, so a
  *   date an organisation moves shows the next time I open the app; an unchanged answer is a 304. Manual refresh always runs.
  * - Offline resilience: cached data is never wiped on failure; backoff waits 5 s, 10 s, 20 s
- *   up to 30 min, and returning to foreground after a failure retries quietly.
+ *   up to 30 min. The first tries repeat while the app is open, and returning to it after a failure retries quietly.
  */
 
 import { useSyncExternalStore } from 'react'
@@ -145,6 +145,10 @@ let queued = false
 let failures = 0
 let retryAt = 0
 let lastFailAt = 0
+/** Tries again by itself while the app stays open, so a page left up offline catches up once there is a network. */
+let retry: ReturnType<typeof setTimeout> | undefined
+/** About five minutes of backoff; after that the next return to the app asks. */
+const RETRIES = 6
 
 /** Syncs now if due (or always with `force`). Never throws; the outcome is in `useSyncStatus`. */
 export function syncNow(force = false, fromForeground = false): Promise<void> {
@@ -161,6 +165,7 @@ export function syncNow(force = false, fromForeground = false): Promise<void> {
     }
   }
   if (serverUrl() === '') return Promise.resolve()
+  clearTimeout(retry)
   status = { ...status, syncing: true }
   signal.emit()
   inflight = run()
@@ -174,7 +179,9 @@ export function syncNow(force = false, fromForeground = false): Promise<void> {
     .catch((e: unknown) => {
       failures++
       lastFailAt = Date.now()
-      retryAt = lastFailAt + Math.min(5000 * 2 ** (failures - 1), 30 * 60_000)
+      const wait = Math.min(5000 * 2 ** (failures - 1), 30 * 60_000)
+      retryAt = lastFailAt + wait
+      if (failures <= RETRIES) retry = setTimeout(() => void syncNow(), wait + 50)
       status = { ...status, syncing: false, error: e instanceof Error ? e.message : String(e) }
     })
     .finally(() => {
