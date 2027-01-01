@@ -21,7 +21,7 @@ class WidgetCalendar(lines: List<String>) {
         starts = LongArray(lengths.length + 1)
         starts[0] = lines[0].toLong()
         lengths.forEachIndexed { i, digit -> starts[i + 1] = starts[i] + 29 + digit.digitToInt() }
-        for (line in lines.drop(4)) {
+        for (line in lines.drop(5)) {
             val (day, en, ne) = line.split('|')
             holidays[tithiFrom + day.toLong()] = Holiday(en, ne)
         }

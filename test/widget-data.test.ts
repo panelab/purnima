@@ -15,7 +15,7 @@ test('the bundled widget calendar is up to date (bun assets/widget-calendar.ts)'
 test('widgets show the same tithis and holidays as the calendar', async () => {
   const lines = (await Bun.file(files[0]!).text()).split('\n')
   const first = Number(lines[2])
-  const holidays = new Map(lines.slice(4).map((l) => { const [d, en] = l.split('|'); return [first + Number(d), en!] }))
+  const holidays = new Map(lines.slice(5).map((l) => { const [d, en] = l.split('|'); return [first + Number(d), en!] }))
   expect(first).toBe(bsToDay(2082, 1, 1))
   for (let m = 1; m <= 12; m++) {
     for (const c of month({ y: 2083, m }, 'bs').cells.filter((x) => x.inMonth)) {

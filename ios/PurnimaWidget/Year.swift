@@ -200,14 +200,14 @@ private struct MonthTable {
         guard let url = Bundle.main.url(forResource: "months", withExtension: "txt"),
               let data = try? String(contentsOf: url, encoding: .utf8) else { return nil }
         let lines = data.split(separator: "\n")
-        guard lines.count >= 4, let epoch = Int(lines[0]), let from = Int(lines[2]) else { return nil }
+        guard lines.count >= 5, let epoch = Int(lines[0]), let from = Int(lines[2]) else { return nil }
         var starts = [epoch]
         for digit in lines[1] { starts.append(starts[starts.count - 1] + 29 + (digit.wholeNumberValue ?? 0)) }
         self.starts = starts
         tithiFrom = from
         tithi = Array(lines[3].utf8)
         var holidays: [Int: (en: String, ne: String)] = [:]
-        for line in lines.dropFirst(4) {
+        for line in lines.dropFirst(5) {
             let parts = line.split(separator: "|")
             if parts.count == 3, let day = Int(parts[0]) { holidays[from + day] = (String(parts[1]), String(parts[2])) }
         }
