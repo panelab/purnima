@@ -38,7 +38,7 @@ export const DEFAULT_CELLS: CellPrefs = {
   other: true, festivals: 'text', orgs: 'dot', tithi: 'text', tithiKeyOnly: false, dots: true, names: false,
 }
 
-export type CalView = 'grid' | 'timeline' | 'lunar' | 'day' | 'minimal'
+export type CalView = 'grid' | 'timeline' | 'lunar' | 'tithiGrid' | 'day' | 'minimal'
 
 /** How the Timeline draws each day. */
 export interface TimelinePrefs {

@@ -23,6 +23,7 @@ import { WeatherChip } from '../ui/WeatherCard'
 import { Chip, Header, IconButton, Page, Row, Section, Separator, SplitPage } from '../ui/components'
 import { DayCell, TILE_MIN, ZOOMS, cellGrow, decorate, fitMonth, monthPrints, tileHeight, type Zoom } from '../ui/DayCell'
 import { EDGE, GridZoom, LABEL } from '../ui/gridZoom'
+import { TithiCell } from '../ui/TithiCell'
 import { dismissSheet, presentSheet } from '../ui/Sheet'
 import { haptic } from '../ui/feedback'
 import { Icon } from '../ui/Icon'
@@ -129,6 +130,8 @@ function MonthScreen() {
   const t = useTheme()
   const nav = useNavigation<RootNav>()
   const { lang, primary, calView, cells: cellPrefs, timeline: timelinePrefs, showRoutines, fadePast, celebrate } = useSettings()
+  /** The two views that lay the month out in cells, with the picked day under them. */
+  const inCells = calView === 'grid' || calView === 'tithiGrid'
   const week = useWeek()
   const today = useToday()
   const [ref, setRef] = useState<MonthRef>(() => monthOf(todayDay(), primary))
@@ -240,10 +243,10 @@ function MonthScreen() {
   const strip = useRef<ViewRef>(null)
   /** How far the weekday names are pushed off the top. */
   const pushed = useRef(0)
-  if (calView !== 'grid') scrollY.current = 0
+  if (!inCells) scrollY.current = 0
   const page = useRef({ id: model.id, key: 0 })
   if (page.current.id !== model.id) {
-    const away = calView === 'grid' && scrollY.current > SCROLLED_AWAY
+    const away = inCells && scrollY.current > SCROLLED_AWAY
     page.current = { id: model.id, key: page.current.key + (away ? 1 : 0) }
     if (away) scrollY.current = 0
   }
@@ -311,6 +314,8 @@ function MonthScreen() {
       live.current.go(dir)
     } else haptic('warning')
   })
+
+  const moonPan = useMonthSwipe((dir) => slideRef.current(dir))
 
   /** Days being selected: from the one under the finger's start to the one under it now, marked or cleared. */
   const [paint, setPaint] = useState<{ from: number; to: number; on: boolean } | null>(null)
@@ -497,7 +502,7 @@ function MonthScreen() {
   const onCellLong = useCallback((day: number) => handlers.current.dayActions(day), [])
 
   useLayoutEffect(() => {
-    if (gridRef.current === null) return
+    if (gridRef.current === null || calView !== 'grid') return
     grid.laidOut(zoom, gridWidth, model.cells.length / 7, tiles.map((x) => x.height))
   }, [grid, zoom, model, tiles, gridWidth, calView, split])
   const drawn = useRef(zoom)
@@ -523,7 +528,7 @@ function MonthScreen() {
   // The list trails a month flip; new data for the month already shown lands with the grid, in one frame.
   const laggedModel = useLagged(model, 90)
   const listModel = laggedModel.id === model.id ? model : laggedModel
-  const highlights = useMemo(() => (calView === 'grid' ? monthHighlights(listModel, lang) : []), [calView, listModel, lang])
+  const highlights = useMemo(() => (inCells ? monthHighlights(listModel, lang) : []), [inCells, listModel, lang])
 
   // Back to today floats at the bottom centre whenever viewing another month or another selected day.
   const todayFab = marking !== null || (isCurrent && selected === today) ? null : (
@@ -553,7 +558,7 @@ function MonthScreen() {
         </>
       }
     />
-    <WeatherChip lang={lang} open={split && calView === 'grid'} />
+    <WeatherChip lang={lang} open={split && inCells} />
     </View>
   )
 
@@ -668,6 +673,67 @@ function MonthScreen() {
           )}
     </View>
   )
+  if (calView === 'tithiGrid') {
+    const moons = (
+      // The swipe moves the outer view and the month slides in the inner one.
+      <View gestureRecognizers={moonPan} layout={{ paddingHorizontal: EDGE, paddingTop: 12 }}>
+        <View isUserInteractionEnabled={false} layout={{ flexDirection: 'row', paddingBottom: 6 }}>
+          {week.order.map((wd) => (
+            <T key={wd} size="footnote" maxScale={1.15} weight="semibold" color={(week.weekend & (1 << wd)) !== 0 ? t.holiday : t.secondary} textAlign="center" numberOfLines={1} layout={{ width: '14.2857%', paddingRight: 0 }}>
+              {WEEKDAYS_SHORT[lang][wd]!}
+            </T>
+          ))}
+        </View>
+        <View ref={gridRef} layout={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+          {model.cells.map((c, i) => (
+            <TithiCell
+              key={i}
+              cell={c}
+              width={(gridWidth - 2 * EDGE) / 7}
+              lang={lang}
+              theme={t}
+              today={c.day === today}
+              selected={c.day === selected}
+              past={fadePast && c.day < today}
+              mark={agendaDays.has(c.day)}
+              onSelect={onCellSelect}
+              onLong={onCellLong}
+            />
+          ))}
+        </View>
+      </View>
+    )
+    if (split) {
+      return (
+        <SplitPage key="tithiGrid" leftWidth={gridWidth} header={header} left={
+          <View layout={{ flex: 1 }}>
+            <ScrollView layout={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+              <ScrollViewContent layout={{ paddingBottom: 24 }}>{moons}</ScrollViewContent>
+            </ScrollView>
+            {todayFab}
+          </View>
+        }>
+          <ScrollView layout={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+            <ScrollViewContent layout={{ paddingBottom: 24 + insets.bottom }}>{panels}</ScrollViewContent>
+          </ScrollView>
+        </SplitPage>
+      )
+    }
+    return (
+      <Page key="tithiGrid" header={header}>
+        <View layout={{ flex: 1 }}>
+          <ScrollView key={page.current.key} layout={{ flex: 1 }} showsVerticalScrollIndicator={false} onScroll={(e) => { scrollY.current = e.contentOffset.y }}>
+            <ScrollViewContent layout={{ paddingBottom: 32 }}>
+              {moons}
+              {panels}
+            </ScrollViewContent>
+          </ScrollView>
+          {todayFab}
+        </View>
+      </Page>
+    )
+  }
+
   const edges = (
     <>
       {/* A neighbouring column stops at the margin instead of showing a sliver of itself. */}
