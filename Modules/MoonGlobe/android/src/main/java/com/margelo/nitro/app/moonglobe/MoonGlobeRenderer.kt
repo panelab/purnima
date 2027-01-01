@@ -392,8 +392,9 @@ internal class MoonGlobeRenderer(
     GLES30.glUseProgram(program)
     GLES30.glUniformMatrix3fv(uRotation, 1, false, rotation, 0)
     GLES30.glUniform3f(uLight, sunX, sunY, sunZ)
-    // Earthshine follows Earth's phase seen from the moon: brightest at new moon, gone at full.
-    GLES30.glUniform1f(uEarthshine, 0.16f * (1f + cos(elongation)) / 2f)
+    // Earthshine follows Earth's phase seen from the moon, brightest at new moon. I keep it well above the
+    // real thing at every phase, so the night side still reads as the moon and never melts into a dark screen.
+    GLES30.glUniform1f(uEarthshine, 0.13f + 0.04f * (1f + cos(elongation)) / 2f)
     // A hair under 1 keeps the antialiased limb inside the viewport.
     GLES30.glUniform1f(uScale, 0.99f)
     GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
